@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lentera Jateng — Lensa Data Kemiskinan Jawa Tengah</title>
+<meta name="description" content="Dasbor analitik kemiskinan 35 kabupaten/kota Jawa Tengah 2010–2026: deskriptif, diagnostik, prediktif, preskriptif. Data BPS.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fira-code@5/500.css">
+<style>
+:root{
+  color-scheme: light;
+  --ink:#0f1d3a; --ink-2:#18284d; --ink-3:#24375f;
+  --bg:#f5f6fa; --card:#ffffff; --text:#172033; --muted:#536079; --faint:#8a94a8;
+  --line:#e2e6ee; --line-2:#eef1f6;
+  --primary:#1e40af; --primary-soft:#e8edfb;
+  --amber:#f2a93b; --amber-text:#a4560a; --amber-soft:#fdf3e1;
+  --good:#0a7d1f; --bad:#c53030;
+  --s1:#257de0; --s3:#00a383;
+  --e1:#f4a061; --e2:#dc7a28; --e3:#bd5700; --e4:#983c00; --e5:#6d2900;
+  --fc:#c2410c;
+  --r:14px; --r-sm:8px;
+  --shadow:0 0 0 1px rgba(15,29,58,.06),0 1px 2px -1px rgba(15,29,58,.06),0 4px 12px rgba(15,29,58,.04);
+  --font:"Fira Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);font-size:16px;line-height:1.55;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:var(--primary)}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+h1 .num{font-family:inherit!important}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- shell ---------- */
+.shell{display:grid;grid-template-columns:272px 1fr;min-height:100vh}
+.side{background:var(--ink);color:#dfe6f5;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 16px 18px;overflow-y:auto}
+.brand{display:flex;gap:12px;align-items:center;padding:4px 8px 20px;text-decoration:none;color:#fff}
+.brand svg{flex:none}
+.brand b{display:block;font-size:19px;letter-spacing:-.01em}
+.brand span{display:block;font-size:12.5px;color:#a9b5cf;line-height:1.3}
+.nav{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.nav .grp{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7f8db0;padding:16px 10px 6px}
+.nav a{display:flex;align-items:center;gap:12px;color:#d3dbec;text-decoration:none;padding:10px 10px;border-radius:10px;min-height:44px;font-size:15px;transition:background .18s,color .18s}
+.nav a:hover{background:var(--ink-2);color:#fff}
+.nav a[aria-current="page"]{background:var(--ink-3);color:#fff;box-shadow:inset 3px 0 0 var(--amber)}
+.nav .step{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:600 12px var(--mono);background:rgba(255,255,255,.07);color:#cdd6ea}
+.nav a[aria-current="page"] .step{background:var(--amber);color:var(--ink)}
+.nav .ico{flex:none;width:26px;display:grid;place-items:center}
+.side-foot{margin-top:auto;padding:16px 10px 0;font-size:12.5px;color:#93a0bf;line-height:1.45;border-top:1px solid rgba(255,255,255,.08)}
+.side-foot b{color:#e6ebf6;font-weight:600}
+.scrim{display:none}
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{display:none}
+.wrap{max-width:1180px;width:100%;margin:0 auto;padding:30px 32px 24px;flex:1}
+
+/* ---------- page head ---------- */
+.page{display:none}
+.page.on{display:block;animation:rise .28s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.page.on{animation:none}*{transition:none!important}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--amber-text);background:var(--amber-soft);padding:5px 10px;border-radius:999px}
+h1{font-size:clamp(26px,3.2vw,36px);line-height:1.15;letter-spacing:-.02em;margin:12px 0 8px;text-wrap:balance}
+h2{font-size:20px;letter-spacing:-.01em;margin:0 0 4px;line-height:1.3}
+h3{font-size:16px;margin:0 0 6px}
+.lede{color:var(--muted);max-width:72ch;margin:0 0 22px;font-size:17px}
+.q{font-weight:600;color:var(--text)}
+
+/* ---------- method panel ---------- */
+.method{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);margin:0 0 22px;overflow:hidden;border-left:4px solid var(--primary)}
+.method summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px 18px;font-weight:600;min-height:48px}
+.method summary::-webkit-details-marker{display:none}
+.method summary .chev{margin-left:auto;transition:transform .2s;color:var(--muted)}
+.method[open] summary .chev{transform:rotate(180deg)}
+.method .body{padding:0 18px 16px 18px;color:#2c3650;font-size:15px}
+.method ol{margin:6px 0 8px;padding-left:20px}
+.method li{margin:3px 0}
+.method .src{font-size:13.5px;color:var(--muted)}
+
+/* ---------- cards & grid ---------- */
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g-map{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 18px 16px;min-width:0}
+.card .sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+.card-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:6px}
+.note{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+.finding{border-left:3px solid var(--amber);background:var(--amber-soft);padding:10px 14px;border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:15px;margin:12px 0 0}
+.finding b{color:#5b2f05}
+.mt{margin-top:18px}
+
+/* ---------- stat group (pola dari chatcn Stat Card via 21st.dev) ---------- */
+.stats{display:flex;flex-wrap:wrap;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:18px}
+.stat{flex:1 1 13rem;padding:16px 18px;border-left:1px solid var(--line);border-top:1px solid var(--line);margin:-1px 0 0 -1px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat .lbl{font-size:13.5px;color:var(--muted)}
+.stat .row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.stat .val{font:600 30px/1.15 var(--mono);letter-spacing:-.03em;white-space:nowrap}
+.stat .val small{font:400 14px var(--font);color:var(--muted);margin-left:3px;letter-spacing:0}
+.stat .spark{width:86px;height:30px;flex:0 1 86px;overflow:visible}
+.stat .delta{font-size:13.5px;display:flex;align-items:center;gap:4px}
+.delta.good{color:var(--good);font-weight:500}.delta.bad{color:var(--bad)}.delta.flat{color:var(--muted)}
+.delta .ctx{color:var(--muted);font-weight:400}
+
+/* ---------- controls ---------- */
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;background:var(--line-2);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;font:500 14px var(--font);color:var(--muted);padding:7px 12px;border-radius:8px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(15,29,58,.12)}
+select,input[type=number]{font:inherit;font-size:14.5px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;color:var(--text);min-height:40px}
+label.inl{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.yr{display:flex;align-items:center;gap:12px;width:100%}
+.yr input[type=range]{flex:1;accent-color:var(--fc);min-height:32px}
+.yr .num{font-size:18px;font-weight:600;min-width:3.2em}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;color:var(--text);font:500 14.5px var(--font);padding:9px 14px;border-radius:10px;cursor:pointer;text-decoration:none;min-height:42px;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--primary-soft);border-color:#c8d3f3}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.pri:hover{background:#18358f}
+
+/* ---------- charts ---------- */
+svg.chart{display:block;width:100%;height:auto;overflow:visible}
+.ax text{font:12px var(--font);fill:var(--muted)}
+.ax line,.ax path{stroke:var(--line);shape-rendering:crispEdges}
+.grid-l line{stroke:var(--line-2)}
+.lbl-s{font:12px var(--font);fill:var(--muted)}
+.lbl-d{font:600 12.5px var(--font);fill:var(--text)}
+.hit{fill:transparent;cursor:pointer}
+.mappath{stroke:#fff;stroke-width:1;cursor:pointer;transition:opacity .15s}
+.mappath:hover,.mappath:focus{stroke:var(--ink);stroke-width:2;outline:none}
+.mappath.sel{stroke:var(--ink);stroke-width:2.4}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);align-items:center;margin-top:8px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.legend .dot{border-radius:50%}
+.legend .sq{border-radius:2px}
+.legend .dash{width:20px;height:0;border-top:2px dashed var(--fc);border-radius:0}
+.tip{position:fixed;z-index:50;pointer-events:none;background:#0f1d3a;color:#fff;padding:9px 11px;border-radius:9px;font-size:13px;line-height:1.4;box-shadow:0 8px 24px rgba(15,29,58,.25);max-width:260px;opacity:0;transition:opacity .12s}
+.tip b{font-weight:600}
+.tip .num{color:#ffd79a}
+
+/* ---------- region panel ---------- */
+.region h2{font-size:19px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14.5px;margin:10px 0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;padding:4px 9px;border-radius:999px;background:var(--line-2);color:#334063}
+.chip.kota{background:#e0f5f0;color:#00614e}.chip.kab{background:#e3eefc;color:#18509a}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line-2);white-space:nowrap}
+th{position:sticky;top:0;background:#f8f9fc;font-weight:600;color:#36415c;z-index:1}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+th button:focus-visible{outline:3px solid var(--amber);border-radius:4px}
+td.r,th.r{text-align:right}
+tbody tr:hover{background:#fafbfe}
+
+/* ---------- prescriptive ---------- */
+.weights{display:grid;gap:14px}
+.w{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.w label{font-size:14.5px;font-weight:500}
+.w .num{font-size:14px;color:var(--muted);min-width:3.2em;text-align:right}
+.w input{grid-column:1/-1;width:100%;accent-color:var(--primary);min-height:28px}
+.w .hint{grid-column:1/-1;font-size:12.5px;color:var(--faint);margin-top:-2px}
+.rank{list-style:none;margin:0;padding:0;counter-reset:r}
+.rank li{display:grid;grid-template-columns:34px 1fr auto;gap:4px 12px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line-2)}
+.rank .pos{font:600 14px var(--mono);color:var(--muted);text-align:center}
+.rank li:nth-child(-n+5) .pos{color:var(--fc)}
+.rank .nm{font-weight:500}
+.rank .bar{grid-column:2/3;height:6px;background:var(--line-2);border-radius:4px;overflow:hidden}
+.rank .bar span{display:block;height:100%;background:linear-gradient(90deg,var(--e2),var(--e4));border-radius:4px}
+.rank .sc{font:600 15px var(--mono);grid-row:1/3;grid-column:3}
+.rank .tags{grid-column:2/3;display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.tag{font-size:12px;padding:3px 8px;border-radius:6px;background:var(--primary-soft);color:#1b3a8f}
+
+/* ---------- path cards ---------- */
+.paths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pathc{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;min-height:168px;transition:transform .18s,box-shadow .18s;border-top:3px solid transparent}
+.pathc:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(15,29,58,.08),0 10px 24px rgba(15,29,58,.08);border-top-color:var(--amber)}
+.pathc .n{font:600 12px var(--mono);color:var(--amber-text)}
+.pathc b{font-size:16px}
+.pathc p{margin:0;font-size:14px;color:var(--muted)}
+.pathc .go{margin-top:auto;font-size:13.5px;color:var(--primary);font-weight:500}
+
+/* ---------- data page ---------- */
+.dl{display:flex;flex-direction:column;gap:10px}
+.dl .file{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.dl .file b{display:block}
+.dl .file span{font-size:13.5px;color:var(--muted)}
+.links{margin:0;padding-left:18px}
+.links li{margin:6px 0;font-size:15px}
+code{font-family:var(--mono);font-size:.9em;background:var(--line-2);padding:1px 6px;border-radius:5px}
+
+/* ---------- footer ---------- */
+.foot{border-top:1px solid var(--line);background:#fff;margin-top:28px}
+.foot .in{max-width:1180px;margin:0 auto;padding:22px 32px;display:flex;flex-wrap:wrap;gap:18px 40px;justify-content:space-between;font-size:14px;color:var(--muted)}
+.credit{white-space:pre-line;color:var(--text);line-height:1.6}
+.credit b{font-weight:600}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){.paths{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr 1fr}}
+@media (max-width:920px){
+  #presGrid{grid-template-columns:1fr!important}
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:40;transform:translateX(-102%);transition:transform .22s ease-out;box-shadow:0 0 40px rgba(0,0,0,.3)}
+  .side.open{transform:none}
+  .scrim{position:fixed;inset:0;background:rgba(15,29,58,.45);z-index:30;display:none}
+  .scrim.on{display:block}
+  .topbar{display:flex;position:sticky;top:0;z-index:20;align-items:center;gap:12px;background:var(--ink);color:#fff;padding:10px 14px}
+  .topbar button{background:transparent;border:0;color:#fff;width:44px;height:44px;display:grid;place-items:center;border-radius:10px;cursor:pointer}
+  .topbar b{font-size:17px}
+  .wrap{padding:22px 16px}
+  .g2,.g3,.g-map{grid-template-columns:1fr}
+  .foot .in{padding:20px 16px}
+}
+@media (max-width:560px){.paths{grid-template-columns:1fr}.stat .val{font-size:26px}}
+@media (forced-colors:active){.mappath{stroke:CanvasText}.nav a[aria-current="page"]{outline:2px solid Highlight}}
+</style>
+</head>
+<body>
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+<div class="shell">
+  <aside class="side" id="side" aria-label="Navigasi utama">
+    <a class="brand" href="#ringkasan" aria-label="Lentera Jateng, ke Ringkasan">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#24375f"/><path d="M15 9h10M20 9V6" stroke="#f2a93b" stroke-width="2" stroke-linecap="round"/><path d="M13.5 13h13l-1.6 16.5a2 2 0 0 1-2 1.8h-5.8a2 2 0 0 1-2-1.8z" fill="none" stroke="#dfe6f5" stroke-width="2" stroke-linejoin="round"/><path d="M20 17.5c2 2.2 2.6 4 2.6 5.4a2.6 2.6 0 0 1-5.2 0c0-1.4.6-3.2 2.6-5.4z" fill="#f2a93b"/><path d="M12 13h16M16 34h8" stroke="#dfe6f5" stroke-width="2" stroke-linecap="round"/></svg>
+      <div><b>Lentera Jateng</b><span>Lensa data kemiskinan<br>Jawa Tengah 2010–2026</span></div>
+    </a>
+    <nav class="nav" aria-label="Halaman">
+      <a href="#ringkasan" data-p="ringkasan"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>Ringkasan &amp; peta</a>
+      <div class="grp">Empat lapis analitik</div>
+      <a href="#deskriptif" data-p="deskriptif"><span class="step">1</span>Deskriptif<span class="sr"> — apa yang terjadi</span></a>
+      <a href="#diagnostik" data-p="diagnostik"><span class="step">2</span>Diagnostik<span class="sr"> — mengapa terjadi</span></a>
+      <a href="#prediktif" data-p="prediktif"><span class="step">3</span>Prediktif<span class="sr"> — apa yang mungkin terjadi</span></a>
+      <a href="#preskriptif" data-p="preskriptif"><span class="step">4</span>Preskriptif<span class="sr"> — apa yang sebaiknya dilakukan</span></a>
+      <div class="grp">Rujukan</div>
+      <a href="#data" data-p="data"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v6c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-6M4.5 11.5v6c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-6"/></svg></span>Data &amp; sumber</a>
+    </nav>
+    <div class="side-foot"><b>Sumber utama:</b> BPS Provinsi Jawa Tengah, Survei Sosial Ekonomi Nasional (Susenas) Maret. Peta: GADM.<br><span id="built"></span></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <div class="main">
+    <header class="topbar"><button id="menuBtn" aria-label="Buka menu" aria-controls="side" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>Lentera Jateng</b></header>
+    <main class="wrap" id="isi">
+
+<!-- ======================= RINGKASAN ======================= -->
+<section class="page" id="p-ringkasan" aria-labelledby="h-ring">
+  <span class="eyebrow">Ringkasan · Maret <span class="yNow"></span></span>
+  <h1 id="h-ring">Kemiskinan Jawa Tengah turun ke <span class="num" id="r-p0"></span>, tetapi petanya hampir tidak berubah sejak 2010</h1>
+  <p class="lede">Lentera Jateng merangkum tingkat kemiskinan (P0) 35 kabupaten/kota dari tabel resmi BPS, lalu membacanya dalam empat lapis: apa yang terjadi, mengapa, apa yang mungkin terjadi tahun depan, dan wilayah mana yang perlu didahulukan.</p>
+  <div class="stats" id="statsTop"></div>
+  <div class="grid g-map">
+    <div class="card">
+      <div class="card-head"><div><h2>Peta tingkat kemiskinan (P0)</h2><p class="sub">Persentase penduduk di bawah garis kemiskinan, per kabupaten/kota. Klik wilayah untuk detail.</p></div></div>
+      <div class="yr"><label for="mapYear" class="sr">Tahun peta</label><input type="range" id="mapYear" min="2010" max="2026" step="1"><span class="num" id="mapYearLbl"></span></div>
+      <div id="map"></div>
+      <div class="legend" id="mapLegend"></div>
+      <p class="note">Batas wilayah: GADM (garis lama, cukup untuk visualisasi, bukan peta resmi). Kepulauan Karimunjawa (Jepara) tidak digambar. Tabel lengkap tersedia di halaman Deskriptif.</p>
+    </div>
+    <div class="card region" id="regionPanel" aria-live="polite"></div>
+  </div>
+  <h2 class="mt" style="margin-top:28px">Empat lapis analitik</h2>
+  <p class="sub" style="color:var(--muted);margin:0 0 12px">Setiap halaman memuat penjelasan singkat cara data dianalisis.</p>
+  <div class="paths" id="paths"></div>
+</section>
+
+<!-- ======================= DESKRIPTIF ======================= -->
+<section class="page" id="p-deskriptif" aria-labelledby="h-desk">
+  <span class="eyebrow">Lapis 1 · Deskriptif</span>
+  <h1 id="h-desk">Apa yang terjadi pada kemiskinan Jawa Tengah?</h1>
+  <p class="lede">Gambaran tren provinsi 2010–<span class="yNow"></span>, peringkat 35 kabupaten/kota, dan seberapa jauh tiap wilayah bergerak.</p>
+  <details class="method" open><summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>Bagaimana data ini dianalisis<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="body">
+      <ol>
+        <li>Mengambil tabel BPS Jateng <i>Kemiskinan Menurut Kabupaten/Kota</i> untuk 17 tahun (2010–2026): garis kemiskinan, jumlah penduduk miskin, dan persentase penduduk miskin (P0). Total 612 baris (36 wilayah × 17 tahun).</li>
+        <li>Mengecek salinan data dengan jumlah per tahun (checksum) terhadap tabel di situs BPS. Selisihnya nol. Angka provinsi juga dicocokkan dengan Berita Resmi Statistik.</li>
+        <li>Menghitung statistik ringkas lintas wilayah (median, rata-rata, simpangan baku), membandingkan kabupaten dengan kota, dan menghitung perubahan P0 dalam poin persen.</li>
+      </ol>
+      <p class="src">Catatan: P0 tingkat kabupaten/kota diukur dari Susenas Maret. Perubahan kecil (di bawah ±0,5 poin) bisa masih dalam batas galat sampel survei.</p>
+    </div>
+  </details>
+  <div class="grid g2">
+    <div class="card"><h2>Tren provinsi</h2><p class="sub">P0 Jawa Tengah, Maret tiap tahun.</p><div id="chProv"></div><div class="finding" id="fProv"></div></div>
+    <div class="card"><h2>Kabupaten vs kota</h2><p class="sub">Rata-rata P0 (tanpa pembobotan penduduk) per kelompok.</p><div id="chKabKota"></div><div class="finding" id="fKab"></div></div>
+  </div>
+  <div class="card mt">
+    <div class="card-head"><div><h2>Peringkat 35 kabupaten/kota</h2><p class="sub">P0 tahun terpilih, diurutkan dari tertinggi. Garis putus-putus = angka provinsi.</p></div>
+      <label class="inl">Tahun <select id="rankYear"></select></label></div>
+    <div id="chRank"></div>
+    <div class="legend"><span><i style="background:var(--s1)" class="sq"></i>Kabupaten</span><span><i style="background:var(--s3)" class="sq"></i>Kota</span></div>
+  </div>
+  <div class="card mt">
+    <div class="card-head"><div><h2>Seberapa jauh tiap wilayah bergerak</h2><p class="sub">P0 2010 (titik terang) ke <span class="yNow"></span> (titik gelap). Diurutkan dari penurunan terbesar.</p></div></div>
+    <div id="chDumb"></div>
+    <div class="finding" id="fDumb"></div>
+  </div>
+  <div class="card mt">
+    <div class="card-head"><div><h2>Tabel lengkap</h2><p class="sub">Klik judul kolom untuk mengurutkan.</p></div></div>
+    <div class="tbl-wrap" id="tblDesk"></div>
+  </div>
+</section>
+
+<!-- ======================= DIAGNOSTIK ======================= -->
+<section class="page" id="p-diagnostik" aria-labelledby="h-diag">
+  <span class="eyebrow">Lapis 2 · Diagnostik</span>
+  <h1 id="h-diag">Mengapa sebagian wilayah tetap lebih miskin?</h1>
+  <p class="lede">Melihat faktor apa yang bergerak bersama kemiskinan: pendidikan penduduk dewasa, pengangguran, dan garis kemiskinan, serta apa yang terjadi saat pandemi.</p>
+  <details class="method" open><summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>Bagaimana data ini dianalisis<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="body">
+      <ol>
+        <li>Menggabungkan P0 dengan dua tabel BPS lain per kabupaten/kota: <b>Rata-rata Lama Sekolah</b> (RLS, komponen IPM) dan <b>Tingkat Pengangguran Terbuka</b> (TPT, Sakernas Agustus). Tahun analisis <span class="num">2025</span>, tahun terakhir yang ketiganya tersedia.</li>
+        <li>Menghitung korelasi Pearson (r) dan Spearman (ρ) antara P0 dan tiap variabel (n = 35), lalu regresi linear berganda <code>P0 = a + b₁·RLS + b₂·TPT</code> dengan uji-t untuk tiap koefisien.</li>
+        <li>Membaca guncangan pandemi: perubahan TPT 2019→2020 dibandingkan dengan perubahan P0 2019→2021.</li>
+        <li>Mengukur persistensi: korelasi peringkat (Spearman) P0 2010 dengan P0 <span class="yNow"></span>.</li>
+      </ol>
+      <p class="src">Ini analisis asosiasi tingkat wilayah, bukan bukti sebab-akibat. Hubungan antarwilayah tidak otomatis berlaku untuk rumah tangga (risiko <i>ecological fallacy</i>).</p>
+    </div>
+  </details>
+  <div class="card">
+    <div class="card-head"><div><h2>P0 dan faktor pendamping, <span class="num">2025</span></h2><p class="sub" id="scatSub"></p></div>
+      <div class="seg" role="group" aria-label="Variabel sumbu X" id="segX">
+        <button aria-pressed="true" data-x="rls">Lama sekolah</button><button aria-pressed="false" data-x="tpt">Pengangguran</button><button aria-pressed="false" data-x="gk">Garis kemiskinan</button>
+      </div></div>
+    <div id="chScat"></div>
+    <div class="legend"><span><i style="background:var(--s1)" class="dot"></i>Kabupaten (lingkaran)</span><span><i style="background:var(--s3)" class="sq"></i>Kota (persegi)</span><span><i style="background:var(--muted);height:2px;width:20px;border-radius:0"></i>Garis regresi sederhana</span></div>
+    <div class="finding" id="fScat"></div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="card"><h2>Regresi berganda</h2><p class="sub">P0 2025 dijelaskan oleh RLS dan TPT bersama-sama.</p><div id="tblOls"></div><div class="finding" id="fOls"></div></div>
+    <div class="card"><h2>Kemiskinan itu awet</h2><p class="sub">Lima wilayah dengan P0 tertinggi, 2010 vs <span class="yNow"></span>.</p><div id="persist"></div><div class="finding" id="fPersist"></div></div>
+  </div>
+  <div class="card mt">
+    <h2>Guncangan pandemi</h2><p class="sub">Sumbu X: kenaikan TPT 2019→2020 (poin). Sumbu Y: kenaikan P0 2019→2021 (poin).</p>
+    <div id="chSyok"></div>
+    <div class="legend"><span><i style="background:var(--s1)" class="dot"></i>Kabupaten</span><span><i style="background:var(--s3)" class="sq"></i>Kota</span></div>
+    <div class="finding" id="fSyok"></div>
+  </div>
+</section>
+
+<!-- ======================= PREDIKTIF ======================= -->
+<section class="page" id="p-prediktif" aria-labelledby="h-pred">
+  <span class="eyebrow">Lapis 3 · Prediktif</span>
+  <h1 id="h-pred">Berapa P0 tiap wilayah pada Maret <span class="num yNext"></span>?</h1>
+  <p class="lede">Perkiraan satu tahun ke depan, diuji jujur terhadap tebakan paling sederhana (pakai saja angka tahun ini).</p>
+  <details class="method" open><summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>Bagaimana data ini dianalisis<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="body">
+      <ol>
+        <li>Empat model sederhana per wilayah: <b>naif</b> (nilai terakhir), <b>drift 5 tahun</b> (tambah rata-rata perubahan 5 tahun), <b>drift teredam</b> (separuh rata-rata perubahan 3 tahun), dan <b>tren log-linear</b> 8 tahun.</li>
+        <li><i>Backtest rolling-origin</i>: untuk setiap tahun target 2017–<span class="yNow"></span>, model hanya melihat data sebelum tahun itu, lalu menebak satu tahun ke depan. Total <span class="num" id="nUji"></span> tebakan (35 wilayah × 10 tahun).</li>
+        <li>Membandingkan galat absolut rata-rata (MAE, poin persen). Model dengan MAE terkecil dipakai untuk <span class="yNext"></span>.</li>
+        <li>Rentang perkiraan diambil dari sebaran galat backtest (persentil 10–90), sehingga sekitar 8 dari 10 tebakan lama jatuh di dalamnya.</li>
+      </ol>
+      <p class="src">Keterbatasan: memilih model dari backtest yang sama sedikit menguntungkan model terpilih; selisihnya dengan model naif kecil. Model tidak tahu kebijakan atau guncangan baru (misalnya pandemi).</p>
+    </div>
+  </details>
+  <div class="grid g2">
+    <div class="card"><h2>Uji model: galat rata-rata (MAE)</h2><p class="sub">Makin pendek makin baik. Seluruh tahun vs tanpa tahun pandemi (2020–2021).</p><div id="chMae"></div>
+      <div class="legend"><span><i style="background:var(--s1)" class="sq"></i>Semua tahun target</span><span><i style="background:#9db8e8" class="sq"></i>Tanpa 2020–2021</span></div>
+      <div class="finding" id="fMae"></div></div>
+    <div class="card"><h2>Galat per tahun target</h2><p class="sub">MAE model terpilih vs naif. Lonjakan 2018 (P0 turun serentak dan tajam) dan 2020–2022 (pandemi dan pemulihannya) menunjukkan batas model berbasis tren.</p><div id="chMaeYr"></div>
+      <div class="legend"><span><i style="background:var(--fc);height:2px;width:20px;border-radius:0"></i>Model terpilih</span><span><i style="background:var(--muted);height:2px;width:20px;border-radius:0"></i>Naif</span></div></div>
+  </div>
+  <div class="card mt">
+    <div class="card-head"><div><h2>Riwayat dan perkiraan</h2><p class="sub" id="fcSub"></p></div>
+      <label class="inl">Wilayah <select id="fcRegion"></select></label></div>
+    <div id="chFc"></div>
+    <div class="legend"><span><i style="background:var(--ink);height:2px;width:20px;border-radius:0"></i>Aktual (BPS)</span><span><i class="dash"></i>Perkiraan</span><span><i style="background:rgba(194,65,12,.18)"></i>Rentang 80%</span></div>
+  </div>
+  <div class="card mt">
+    <div class="card-head"><div><h2>Perkiraan semua wilayah, <span class="num yNext"></span></h2><p class="sub">Diurutkan dari perkiraan tertinggi.</p></div></div>
+    <div class="tbl-wrap" id="tblFc"></div>
+  </div>
+</section>
+
+<!-- ======================= PRESKRIPTIF ======================= -->
+<section class="page" id="p-preskriptif" aria-labelledby="h-pres">
+  <span class="eyebrow">Lapis 4 · Preskriptif</span>
+  <h1 id="h-pres">Wilayah mana yang sebaiknya didahulukan?</h1>
+  <p class="lede">Indeks prioritas yang bisa diatur sendiri. Geser bobot sesuai sudut pandang kebijakan Anda, dan urutan wilayah serta usulan arah program ikut berubah.</p>
+  <details class="method" open><summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>Bagaimana data ini dianalisis<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="body">
+      <ol>
+        <li>Enam indikator per wilayah: P0 <span class="yNow"></span>, jumlah penduduk miskin, laju perubahan P0 per tahun (2021–<span class="yNow"></span>), perkiraan P0 <span class="yNext"></span> (lapis 3), RLS (lapis 2), dan TPT 2025.</li>
+        <li>Tiap indikator diskalakan min–maks ke 0–1 sehingga 1 = paling butuh perhatian (untuk RLS dibalik: lama sekolah rendah = skor tinggi).</li>
+        <li>Skor prioritas = rata-rata tertimbang skor indikator × 100, dengan bobot dari slider.</li>
+        <li>Usulan arah program memakai aturan transparan: indikator dengan skor ≥ 0,6 memicu label program yang sesuai (misalnya RLS rendah → pendidikan &amp; keterampilan).</li>
+        <li>Simulasi anggaran membagi pagu secara proporsional terhadap skor × jumlah penduduk miskin.</li>
+      </ol>
+      <p class="src">Ini alat bantu diskusi berbasis aturan, bukan rekomendasi resmi. Efektivitas program tidak diukur di sini; data penerima bantuan (DTSEN) tidak dipakai.</p>
+    </div>
+  </details>
+  <div class="grid" style="grid-template-columns:minmax(0,340px) minmax(0,1fr)" id="presGrid">
+    <div class="card">
+      <h2>Bobot indikator</h2><p class="sub">Total otomatis dinormalisasi ke 100%.</p>
+      <div class="weights" id="weights"></div>
+      <div class="controls" style="margin-top:14px"><button class="btn" id="wReset">Kembalikan bobot awal</button></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+      <h3>Simulasi pagu anggaran</h3>
+      <label for="budget" style="display:block;font-size:14px;color:var(--muted);margin:8px 0 6px">Pagu (Rp miliar)</label><input type="number" id="budget" value="500" min="0" step="50" style="width:100%">
+      <p class="note">Contoh ilustratif. Pembagian = skor × jumlah miskin, dinormalisasi.</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>Urutan prioritas</h2><p class="sub" id="presSub"></p></div>
+        <div class="seg" role="group" aria-label="Tampilan" id="segPres"><button aria-pressed="true" data-v="list">Daftar 10 teratas</button><button aria-pressed="false" data-v="map">Peta</button><button aria-pressed="false" data-v="all">Tabel 35</button></div></div>
+      <div id="presView"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= DATA ======================= -->
+<section class="page" id="p-data" aria-labelledby="h-data">
+  <span class="eyebrow">Rujukan</span>
+  <h1 id="h-data">Data, sumber, dan cara mengulang analisis</h1>
+  <p class="lede">Semua angka di dasbor ini bisa ditelusuri ke tabel resmi di bawah. Unduh berkasnya, buka sumber aslinya, atau jalankan ulang skripnya.</p>
+  <div class="grid g2">
+    <div class="card"><h2>Berkas data (CSV)</h2><p class="sub">Sudah dibersihkan: angka desimal memakai titik, satu baris per wilayah-tahun.</p><div class="dl" id="dlList"></div></div>
+    <div class="card"><h2>Sumber asli</h2><p class="sub">Diakses 6 Desember 2026. Dipakai sesuai <a href="https://jateng.bps.go.id/id/term-of-use" target="_blank" rel="noopener">Syarat dan Ketentuan BPS</a> (bebas dipakai dengan menyebut judul, tanggal akses, dan tautan).</p>
+      <ul class="links">
+        <li><a href="https://jateng.bps.go.id/id/statistics-table/2/MzQjMg==/kemiskinan-menurut-kabupaten-kota-di-provinsi-jawa-tengah.html" target="_blank" rel="noopener">BPS Jateng — Kemiskinan Menurut Kabupaten/Kota di Provinsi Jawa Tengah</a> (garis kemiskinan, jumlah &amp; persentase penduduk miskin, 2010–2026)</li>
+        <li><a href="https://jateng.bps.go.id/id/statistics-table/2/NjQjMg==/tingkat-pengangguran-terbuka--tpt--menurut-kabupaten-kota-di-provinsi-jawa-tengah.html" target="_blank" rel="noopener">BPS Jateng — Tingkat Pengangguran Terbuka (TPT) Menurut Kabupaten/Kota</a> (2010–2025, tanpa 2016)</li>
+        <li><a href="https://jateng.bps.go.id/id/statistics-table/2/MjQxNCMy/-indikator-strategis---ipm--rata-rata-lama-sekolah--menurut-kabupaten-kota-di-provinsi-jawa-tengah.html" target="_blank" rel="noopener">BPS Jateng — [IPM] Rata-rata Lama Sekolah Menurut Kabupaten/Kota</a> (2020–2026)</li>
+        <li><a href="https://jatengprov.go.id/publik/kemiskinan-di-jateng-turun-ekonomi-tumbuh-571-persen/" target="_blank" rel="noopener">Portal Pemprov Jateng — rilis kemiskinan Maret 2026</a> (pembanding angka provinsi 9,21%)</li>
+        <li><a href="https://github.com/rifani/geojson-political-indonesia" target="_blank" rel="noopener">rifani/geojson-political-indonesia</a> — batas kab/kota dari <a href="https://gadm.org" target="_blank" rel="noopener">GADM</a> (bebas untuk penggunaan akademik/non-komersial)</li>
+      </ul></div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="card"><h2>Kamus data singkat</h2>
+      <div class="tbl-wrap" style="max-height:none"><table><thead><tr><th>Kolom</th><th>Arti</th></tr></thead><tbody>
+        <tr><td><code>tahun</code></td><td>Tahun data (P0: Maret; TPT: Agustus)</td></tr>
+        <tr><td><code>kode</code></td><td>Kode wilayah BPS (3300 = provinsi)</td></tr>
+        <tr><td><code>garis_kemiskinan</code></td><td>Rupiah per kapita per bulan</td></tr>
+        <tr><td><code>jumlah_miskin_ribu</code></td><td>Penduduk miskin, ribu jiwa</td></tr>
+        <tr><td><code>p0</code></td><td>Persentase penduduk miskin (%)</td></tr>
+        <tr><td><code>tpt</code></td><td>Tingkat pengangguran terbuka (%)</td></tr>
+        <tr><td><code>rls</code></td><td>Rata-rata lama sekolah penduduk ≥25 tahun (tahun)</td></tr>
+      </tbody></table></div></div>
+    <div class="card"><h2>Mengulang analisis</h2>
+      <ol style="margin:4px 0 0;padding-left:20px;font-size:15px">
+        <li>Ambil repo <a href="https://github.com/abrarmf/lab-sains-data-b-kelompok-2" target="_blank" rel="noopener">abrarmf/lab-sains-data-b-kelompok-2</a>.</li>
+        <li>Jalankan <code>python3 analisis/bangun_data.py</code>: membaca <code>data/bersih/*.csv</code>, menghitung empat lapis, menulis <code>dasbor/data.json</code>.</li>
+        <li>Jalankan <code>python3 analisis/rakit_html.py</code> untuk menanam data ke <code>dasbor/index.html</code>.</li>
+      </ol>
+      <p class="note">Rancangan antarmuka: pedoman <i>ui-ux-pro-max</i> (gaya Data-Dense Dashboard, Fira Sans/Fira Code). Kartu angka meniru struktur komponen <a href="https://21st.dev/aadixc0de/stat-card" target="_blank" rel="noopener">Stat Card (chatcn) di 21st.dev</a>: nilai, perubahan berwarna sesuai arah yang baik, dan sparkline.</p>
+    </div>
+  </div>
+</section>
+
+    </main>
+    <footer class="foot">
+      <div class="in">
+        <div class="credit"><b>LAB Sains Data B Kelompok 2:</b>
+1. Abrar Mohammad Fathur (12010223140022)
+2. Muhammad Dezra Aria (12010223140038)
+3. Samuel Pinondang Simanjuntak (12010223140072)</div>
+        <div style="max-width:420px">Data: BPS Provinsi Jawa Tengah (diolah). Angka tingkat kabupaten/kota berasal dari survei sampel, jadi bisa mengandung galat sampel. Dasbor ini tugas kuliah, bukan publikasi resmi, dan tidak berafiliasi dengan atau didukung oleh BPS.</div>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<script>
+const D = /*__DATA__*/null;
+const CSV = /*__CSV__*/null;
+</script>
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+const W=D.wilayah, KODES=Object.keys(W).sort(), YRS=D.tahun, Y1=YRS[YRS.length-1], YN=D.prediktif.target;
+const fmt=(v,d=2)=>v==null||isNaN(v)?"–":new Intl.NumberFormat("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const fmt0=v=>new Intl.NumberFormat("id-ID",{maximumFractionDigits:0}).format(v);
+const sgn=(v,d=2)=>(v>0?"+":v<0?"−":"")+fmt(Math.abs(v),d);
+const short=n=>n.replace("Kabupaten ","Kab. ");
+const p0=(k,y)=>W[k].p0[YRS.indexOf(y)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+$$(".yNow").forEach(e=>e.textContent=Y1); $$(".yNext").forEach(e=>e.textContent=YN);
+$("#built").textContent="Data dibangun: "+D.dibangun;
+
+/* ---------- tooltip ---------- */
+const tip=$("#tip");
+function showTip(html,ev){tip.innerHTML=html;tip.style.opacity=1;moveTip(ev)}
+function moveTip(ev){let x,y;if(ev&&ev.clientX!=null&&(ev.clientX||ev.clientY)){x=ev.clientX;y=ev.clientY}else if(ev&&ev.target){const r=ev.target.getBoundingClientRect();x=r.left+r.width/2;y=r.top}else return;
+  const w=tip.offsetWidth,h=tip.offsetHeight;let L=x+14,T=y-h-12;if(L+w>innerWidth-8)L=x-w-14;if(T<8)T=y+16;tip.style.left=L+"px";tip.style.top=T+"px"}
+function hideTip(){tip.style.opacity=0}
+function bindTip(el,html){el.addEventListener("mouseenter",e=>showTip(typeof html=="function"?html():html,e));el.addEventListener("mousemove",moveTip);el.addEventListener("mouseleave",hideTip);el.addEventListener("focus",e=>showTip(typeof html=="function"?html():html,e));el.addEventListener("blur",hideTip)}
+
+/* ---------- svg helpers ---------- */
+function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function svg(w,h,label){const s=el("svg",{viewBox:`0 0 ${w} ${h}`,class:"chart",role:"img","aria-label":label});return s}
+function cw(host,min=300){return Math.max(min,Math.round(host.clientWidth||640))}
+function lin(d0,d1,r0,r1){const k=(r1-r0)/(d1-d0||1);const f=v=>r0+(v-d0)*k;f.inv=p=>d0+(p-r0)/k;return f}
+function nice(lo,hi,n=5){const span=hi-lo||1,step0=span/n,mag=Math.pow(10,Math.floor(Math.log10(step0))),err=step0/mag,step=(err>=7.5?10:err>=3.5?5:err>=1.5?2:1)*mag;const a=Math.floor(lo/step)*step,b=Math.ceil(hi/step)*step,t=[];for(let v=a;v<=b+step/2;v+=step)t.push(+v.toFixed(10));return{lo:a,hi:b,ticks:t,step}}
+function yAxis(s,y,ticks,x0,x1,f=v=>fmt(v,0)){const g=el("g",{class:"ax grid-l"},s);ticks.forEach(t=>{el("line",{x1:x0,x2:x1,y1:y(t),y2:y(t)},g);const tx=el("text",{x:x0-8,y:y(t)+4,"text-anchor":"end"},g);tx.textContent=f(t)})}
+function text(s,x,y,str,attrs={}){const t=el("text",{x,y,...attrs},s);t.textContent=str;return t}
+
+/* ---------- ramp ---------- */
+const BINS=[6,8,10,12], RAMP=["var(--e1)","var(--e2)","var(--e3)","var(--e4)","var(--e5)"];
+const RAMPHEX=["#f4a061","#dc7a28","#bd5700","#983c00","#6d2900"];
+const binOf=v=>BINS.filter(b=>v>=b).length;
+const binLbl=["< 6%","6–8%","8–10%","10–12%","≥ 12%"];
+
+/* ---------- map ---------- */
+function drawMap(host,{valueOf,colorOf,label,onClick,selected,tipOf}){
+  host.innerHTML="";const F=D.peta.features;let xs=[],ys=[];
+  const far=poly=>poly[0].every(([x,y])=>y>-6.3); // Kep. Karimunjawa (Jepara) tidak digambar agar peta tidak mengecil
+  const polys=g=>(g.type==="Polygon"?[g.coordinates]:g.coordinates).filter(p=>!far(p));
+  const each=(g,fn)=>{polys(g).forEach(poly=>poly.forEach(ring=>ring.forEach(fn)))};
+  F.forEach(f=>each(f.geometry,([x,y])=>{xs.push(x);ys.push(y)}));
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const Wd=cw(host,320),Ht=Math.round(Wd*(y1-y0)/((x1-x0)*Math.cos(7.2*Math.PI/180)))+8;
+  const X=lin(x0,x1,4,Wd-4),Yp=lin(y1,y0,4,Ht-4);
+  const s=svg(Wd,Ht,label);host.appendChild(s);
+  F.forEach(f=>{const k=f.properties.kode;let d="";polys(f.geometry).forEach(poly=>poly.forEach(r=>{d+="M"+r.map(([x,y])=>X(x).toFixed(1)+","+Yp(y).toFixed(1)).join("L")+"Z"}));
+    const p=el("path",{d,class:"mappath"+(k===selected?" sel":""),fill:colorOf(k),tabindex:0,role:"button","aria-label":`${W[k].nama}: ${tipOf?"":fmt(valueOf(k))+"%"}`},s);
+    bindTip(p,()=>tipOf?tipOf(k):`<b>${esc(W[k].nama)}</b><br>P0 <span class="num">${fmt(valueOf(k))}%</span>`);
+    if(onClick){p.addEventListener("click",()=>onClick(k));p.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onClick(k)}})}});
+  return s}
+
+/* ---------- sparkline ---------- */
+function spark(vals,color="var(--fc)"){const w=86,h=30,mn=Math.min(...vals),mx=Math.max(...vals);const X=lin(0,vals.length-1,3,w-3),Y=lin(mn,mx,h-3,3);
+  const s=el("svg",{viewBox:`0 0 ${w} ${h}`,class:"spark","aria-hidden":"true",preserveAspectRatio:"none"});
+  const d=vals.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+","+Y(v).toFixed(1)).join("");
+  el("path",{d:d+`L${X(vals.length-1)},${h}L${X(0)},${h}Z`,fill:color,opacity:.12},s);
+  el("path",{d,fill:"none",stroke:color,"stroke-width":1.6,"stroke-linejoin":"round","vector-effect":"non-scaling-stroke"},s);
+  el("circle",{cx:X(vals.length-1),cy:Y(vals[vals.length-1]),r:3.2,fill:color,stroke:"#fff","stroke-width":1.5},s);return s}
+
+/* ================= RINGKASAN ================= */
+const DS=D.deskriptif, RG=DS.ringkas, PS=DS.prov_seri;
+$("#r-p0").textContent=fmt(RG.p0_prov)+"%";
+(function(){
+  const host=$("#statsTop");const last=PS[PS.length-1],prev=PS[PS.length-2];
+  const cards=[
+    {lbl:`Tingkat kemiskinan provinsi (P0), ${Y1}`,val:fmt(last.p0),unit:"%",d:last.p0-prev.p0,du:" poin",good:"down",ctx:`vs ${Y1-1}`,tr:PS.map(r=>r.p0)},
+    {lbl:"Penduduk miskin",val:fmt(last.jumlah/1000,2),unit:"juta jiwa",d:(last.jumlah-PS[0].jumlah)/1000,du:" juta",good:"down",ctx:`sejak ${PS[0].tahun}`,tr:PS.map(r=>r.jumlah)},
+    {lbl:"Garis kemiskinan",val:"Rp"+fmt0(last.gk),unit:"/kapita/bln",d:100*(last.gk/prev.gk-1),du:"%",good:"neutral",ctx:`vs ${Y1-1}`},
+    {lbl:"Wilayah di atas angka provinsi",val:RG.di_atas_prov,unit:"dari 35",d:null,ctx:`median ${fmt(RG.median)}% · terendah ${short(W[RG.min_kode].nama)}`}
+  ];
+  cards.forEach(c=>{const d=document.createElement("div");d.className="stat";
+    let delta="";if(c.d!=null){const up=c.d>0,cls=c.good==="neutral"?"flat":((c.good==="down")!==up?"good":"bad");
+      delta=`<span class="delta ${cls}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${up?'<path d="M7 17 17 7M8 7h9v9"/>':'<path d="M7 7l10 10M17 8v9H8"/>'}</svg><span class="sr">${up?"Naik":"Turun"}</span><b class="num" style="font-weight:500">${sgn(c.d)}${c.du}</b> <span class="ctx">${c.ctx}</span></span>`}
+    else delta=`<span class="delta flat"><span class="ctx">${esc(c.ctx)}</span></span>`;
+    d.innerHTML=`<span class="lbl">${c.lbl}</span><div class="row"><span class="val">${c.val}<small>${c.unit}</small></span></div>${delta}`;
+    if(c.tr)d.querySelector(".row").appendChild(spark(c.tr));host.appendChild(d)});
+})();
+
+let mapYear=Y1, selRegion=RG.max_kode;
+const yr=$("#mapYear");yr.value=Y1;
+function renderMap(){$("#mapYearLbl").textContent=mapYear;
+  drawMap($("#map"),{valueOf:k=>p0(k,mapYear),colorOf:k=>RAMP[binOf(p0(k,mapYear))],label:`Peta P0 kabupaten/kota Jawa Tengah ${mapYear}`,selected:selRegion,onClick:k=>{selRegion=k;renderMap();renderRegion()},
+    tipOf:k=>`<b>${esc(W[k].nama)}</b><br>P0 ${mapYear}: <span class="num">${fmt(p0(k,mapYear))}%</span><br>Jumlah miskin: <span class="num">${fmt(W[k].jumlah[YRS.indexOf(mapYear)],1)}</span> rb`});
+  $("#mapLegend").innerHTML=binLbl.map((l,i)=>{const n=KODES.filter(k=>binOf(p0(k,mapYear))===i).length;return `<span><i style="background:${RAMP[i]}"></i>${l} <span class="num">(${n})</span></span>`}).join("")}
+yr.addEventListener("input",()=>{mapYear=+yr.value;renderMap()});
+function renderRegion(){const k=selRegion,w=W[k],i=YRS.indexOf(Y1),pr=D.prediktif.per_wilayah[k];
+  const rankNow=KODES.slice().sort((a,b)=>p0(b,Y1)-p0(a,Y1)).indexOf(k)+1;
+  const host=$("#regionPanel");
+  host.innerHTML=`<span class="chip ${w.jenis==="kota"?"kota":"kab"}">${w.jenis==="kota"?"Kota":"Kabupaten"} · kode ${k}</span>
+   <h2 style="margin-top:8px">${esc(w.nama)}</h2>
+   <p class="sub">Peringkat P0 ke-<span class="num">${rankNow}</span> dari 35 pada ${Y1} (1 = tertinggi).</p>
+   <dl class="kv"><dt>P0 ${Y1}</dt><dd class="num">${fmt(w.p0[i])}%</dd>
+   <dt>Perubahan sejak 2010</dt><dd class="num">${sgn(w.p0[i]-w.p0[0])} poin</dd>
+   <dt>Penduduk miskin</dt><dd class="num">${fmt(w.jumlah[i],2)} rb</dd>
+   <dt>Garis kemiskinan</dt><dd class="num">Rp${fmt0(w.gk[i])}</dd>
+   <dt>RLS ${Y1}</dt><dd class="num">${fmt(w.rls[Y1])} th</dd>
+   <dt>TPT 2025</dt><dd class="num">${fmt(w.tpt[2025])}%</dd>
+   <dt>Perkiraan P0 ${YN}</dt><dd class="num">${fmt(pr.p0_pred)}% <span style="color:var(--muted);font-family:var(--font)">(${fmt(pr.lo)}–${fmt(pr.hi)})</span></dd></dl>
+   <div id="regLine"></div>`;
+  lineChart($("#regLine"),{series:[{vals:w.p0,color:"var(--fc)",name:w.nama},{vals:PS.map(r=>r.p0),color:"var(--faint)",name:"Provinsi",dash:"4 4"}],h:170,label:`Tren P0 ${w.nama}`});
+  host.insertAdjacentHTML("beforeend",`<div class="legend"><span><i style="background:var(--fc);height:2px;width:20px;border-radius:0"></i>${esc(short(w.nama))}</span><span><i style="height:0;width:20px;border-top:2px dashed var(--faint);border-radius:0"></i>Provinsi</span></div>`)}
+
+/* ---------- line chart (tahun di sumbu X) ---------- */
+function lineChart(host,{series,h=260,label,band,fcast,yfmt=v=>fmt(v,0),annot}){
+  host.innerHTML="";const Wd=cw(host),m={t:14,r:16,b:28,l:40};
+  const xYears=fcast?[...YRS,fcast.year]:YRS;
+  let all=series.flatMap(s=>s.vals).filter(v=>v!=null);if(fcast)all.push(fcast.lo,fcast.hi);
+  const n=nice(Math.min(...all),Math.max(...all),4);
+  const X=lin(xYears[0],xYears[xYears.length-1],m.l,Wd-m.r),Y=lin(n.lo,n.hi,h-m.b,m.t);
+  const s=svg(Wd,h,label);host.appendChild(s);yAxis(s,Y,n.ticks,m.l,Wd-m.r,yfmt);
+  const ax=el("g",{class:"ax"},s);xYears.forEach((y,i)=>{const stp=Wd<420?6:(xYears.length>12?4:2);if(((y-xYears[0])%stp===0&&(xYears[xYears.length-1]-y>=2||i===xYears.length-1))||i===xYears.length-1)text(ax,X(y),h-8,String(y),{"text-anchor":"middle"})});
+  if(annot)annot.forEach(a=>{el("rect",{x:X(a.from)-4,y:m.t,width:X(a.to)-X(a.from)+8,height:h-m.t-m.b,fill:"#f3f4f8"},s);const tx=text(s,X(a.from)-2,m.t+12,a.text,{class:"lbl-s"})});
+  if(fcast){const lx=X(YRS[YRS.length-1]),ly=Y(fcast.last),fx=X(fcast.year);
+    el("path",{d:`M${lx},${ly}L${fx},${Y(fcast.hi)}L${fx},${Y(fcast.lo)}Z`,fill:"rgba(194,65,12,.16)"},s);
+    el("line",{x1:fx,x2:fx,y1:Y(fcast.hi),y2:Y(fcast.lo),stroke:"var(--fc)","stroke-width":2,"stroke-linecap":"round",opacity:.5},s);
+    el("path",{d:`M${lx},${ly}L${fx},${Y(fcast.val)}`,stroke:"var(--fc)","stroke-width":2,"stroke-dasharray":"5 4",fill:"none"},s);
+    el("circle",{cx:fx,cy:Y(fcast.val),r:5,fill:"#fff",stroke:"var(--fc)","stroke-width":2.5},s);
+    text(s,fx,Y(fcast.hi)-8,fmt(fcast.val)+"%",{class:"lbl-d","text-anchor":"end"})}
+  series.forEach(se=>{const d=se.vals.map((v,i)=>v==null?"":((i&&se.vals[i-1]!=null)?"L":"M")+X(YRS[i]).toFixed(1)+","+Y(v).toFixed(1)).join("");
+    el("path",{d,fill:"none",stroke:se.color,"stroke-width":se.w||2,"stroke-linejoin":"round","stroke-linecap":"round",...(se.dash?{"stroke-dasharray":se.dash}:{})},s)});
+  const main=series[0];const li=main.vals.length-1;el("circle",{cx:X(YRS[li]),cy:Y(main.vals[li]),r:4.5,fill:main.color,stroke:"#fff","stroke-width":2},s);
+  // crosshair
+  const cross=el("line",{y1:m.t,y2:h-m.b,stroke:"var(--faint)","stroke-width":1,opacity:0},s);
+  const dots=series.map(se=>el("circle",{r:4,fill:se.color,stroke:"#fff","stroke-width":2,opacity:0},s));
+  const hit=el("rect",{x:m.l,y:m.t,width:Wd-m.l-m.r,height:h-m.t-m.b,class:"hit",tabindex:0,"aria-label":label+" — gunakan panah kiri/kanan"},s);
+  let ci=YRS.length-1;
+  function at(i,ev){ci=Math.max(0,Math.min(YRS.length-1,i));const x=X(YRS[ci]);cross.setAttribute("x1",x);cross.setAttribute("x2",x);cross.setAttribute("opacity",1);
+    series.forEach((se,j)=>{const v=se.vals[ci];if(v==null){dots[j].setAttribute("opacity",0);return}dots[j].setAttribute("cx",x);dots[j].setAttribute("cy",Y(v));dots[j].setAttribute("opacity",1)});
+    showTip(`<b>${YRS[ci]}</b><br>`+series.map(se=>`${esc(se.name)}: <span class="num">${se.vals[ci]==null?"–":fmt(se.vals[ci])+(se.unit||"%")}</span>`).join("<br>"),ev||{target:dots[0]})}
+  hit.addEventListener("mousemove",ev=>{const r=s.getBoundingClientRect(),px=(ev.clientX-r.left)*Wd/r.width;at(Math.round(X.inv(px)-YRS[0]),ev)});
+  hit.addEventListener("mouseleave",()=>{cross.setAttribute("opacity",0);dots.forEach(d=>d.setAttribute("opacity",0));hideTip()});
+  hit.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"){e.preventDefault();at(ci-1)}if(e.key==="ArrowRight"){e.preventDefault();at(ci+1)}});
+  hit.addEventListener("focus",()=>at(ci));hit.addEventListener("blur",()=>{cross.setAttribute("opacity",0);dots.forEach(d=>d.setAttribute("opacity",0));hideTip()});
+  return s}
+
+/* ---------- horizontal bars ---------- */
+function barH(host,{rows,ref,refLbl,label,max,valFmt=v=>fmt(v)+"%",colorOf}){
+  host.innerHTML="";const Wd=cw(host),rh=20,m={t:8,r:56,b:22,l:Wd<480?118:150},h=m.t+m.b+rows.length*rh;
+  const mx=max||Math.max(...rows.map(r=>r.v),ref||0);const n=nice(0,mx,5);const X=lin(0,n.hi,m.l,Wd-m.r);
+  const s=svg(Wd,h,label);host.appendChild(s);
+  const g=el("g",{class:"ax grid-l"},s);n.ticks.forEach(t=>{el("line",{x1:X(t),x2:X(t),y1:m.t,y2:h-m.b},g);text(g,X(t),h-6,fmt(t,0),{"text-anchor":"middle"})});
+  rows.forEach((r,i)=>{const y=m.t+i*rh;const bw=Math.max(2,X(r.v)-m.l);
+    text(s,m.l-8,y+rh/2+4,r.lbl,{class:"lbl-s","text-anchor":"end",style:"fill:var(--text)"});
+    el("path",{d:`M${m.l},${y+3}h${bw-4}a4,4 0 0 1 4,4v${rh-14}a4,4 0 0 1 -4,4h${-(bw-4)}z`,fill:colorOf?colorOf(r):"var(--s1)"},s);
+    text(s,m.l+bw+6,y+rh/2+4,valFmt(r.v),{class:"lbl-s num",style:"fill:var(--text)"});
+    const hr=el("rect",{x:0,y,width:Wd,height:rh,class:"hit",tabindex:0,"aria-label":`${r.lbl}: ${valFmt(r.v)}`},s);bindTip(hr,r.tip||`<b>${esc(r.lbl)}</b><br><span class="num">${valFmt(r.v)}</span>`)});
+  if(ref!=null){el("line",{x1:X(ref),x2:X(ref),y1:m.t-2,y2:h-m.b,stroke:"var(--ink)","stroke-width":1.5,"stroke-dasharray":"4 3"},s);
+    text(s,X(ref)+6,h-m.b-8,refLbl,{class:"lbl-d",style:"font-size:12px;paint-order:stroke;stroke:#fff;stroke-width:4px"})}
+  return s}
+
+/* ================= DESKRIPTIF ================= */
+function renderDesk(){
+  lineChart($("#chProv"),{series:[{vals:PS.map(r=>r.p0),color:"var(--primary)",name:"P0 Jawa Tengah",w:2.4}],h:250,label:"Tren P0 Jawa Tengah 2010-"+Y1,annot:[{from:2020,to:2021,text:"pandemi"}]});
+  const covid=PS.find(r=>r.tahun===2021).p0-PS.find(r=>r.tahun===2019).p0;
+  $("#fProv").innerHTML=`P0 turun dari <b class="num">${fmt(RG.p0_prov_awal)}%</b> (2010) menjadi <b class="num">${fmt(RG.p0_prov)}%</b> (${Y1}), atau <b>${fmt((RG.jumlah_prov_awal-RG.jumlah_prov)/1000,2)} juta</b> orang lebih sedikit. Satu-satunya kenaikan besar terjadi saat pandemi: <span class="num">${sgn(covid)}</span> poin pada 2019→2021.`;
+  const kabK=KODES.filter(k=>W[k].jenis==="kabupaten"),kotK=KODES.filter(k=>W[k].jenis==="kota");
+  const avg=(ks,i)=>ks.reduce((a,k)=>a+W[k].p0[i],0)/ks.length;
+  const sKab=YRS.map((_,i)=>avg(kabK,i)),sKot=YRS.map((_,i)=>avg(kotK,i));
+  lineChart($("#chKabKota"),{series:[{vals:sKab,color:"var(--s1)",name:"Rata-rata kabupaten (29)"},{vals:sKot,color:"var(--s3)",name:"Rata-rata kota (6)"}],h:250,label:"Rata-rata P0 kabupaten vs kota"});
+  $("#chKabKota").insertAdjacentHTML("beforeend",`<div class="legend"><span><i style="background:var(--s1);height:2px;width:20px;border-radius:0"></i>Kabupaten (29)</span><span><i style="background:var(--s3);height:2px;width:20px;border-radius:0"></i>Kota (6)</span></div>`);
+  $("#fKab").innerHTML=`Pada ${Y1}, rata-rata P0 kabupaten <b class="num">${fmt(RG.rata_kab)}%</b>, hampir dua kali kota (<b class="num">${fmt(RG.rata_kota)}%</b>). Selisihnya menyempit dari <span class="num">${fmt(sKab[0]-sKot[0])}</span> menjadi <span class="num">${fmt(sKab[sKab.length-1]-sKot[sKot.length-1])}</span> poin.`;
+  const sel=$("#rankYear");sel.innerHTML=YRS.slice().reverse().map(y=>`<option${y===Y1?" selected":""}>${y}</option>`).join("");
+  const drawRank=()=>{const y=+sel.value,provV=PS.find(r=>r.tahun===y).p0;
+    const rows=KODES.map(k=>({k,lbl:short(W[k].nama),v:p0(k,y)})).sort((a,b)=>b.v-a.v);
+    barH($("#chRank"),{rows,ref:provV,refLbl:`Provinsi ${fmt(provV)}%`,label:`Peringkat P0 kabupaten/kota ${y}`,colorOf:r=>W[r.k].jenis==="kota"?"var(--s3)":"var(--s1)"})};
+  sel.onchange=drawRank;drawRank();
+  // dumbbell
+  (function(){const host=$("#chDumb");host.innerHTML="";const rows=KODES.map(k=>({k,a:W[k].p0[0],b:p0(k,Y1)})).sort((x,y)=>(x.b-x.a)-(y.b-y.a));
+    const Wd=cw(host),rh=19,m={t:8,r:62,b:22,l:Wd<480?118:150},h=m.t+m.b+rows.length*rh,n=nice(0,Math.max(...rows.map(r=>r.a)),5),X=lin(0,n.hi,m.l,Wd-m.r);
+    const s=svg(Wd,h,"Perubahan P0 2010 ke "+Y1+" per wilayah");host.appendChild(s);
+    const g=el("g",{class:"ax grid-l"},s);n.ticks.forEach(t=>{el("line",{x1:X(t),x2:X(t),y1:m.t,y2:h-m.b},g);text(g,X(t),h-6,fmt(t,0)+"%",{"text-anchor":"middle"})});
+    rows.forEach((r,i)=>{const y=m.t+i*rh+rh/2;text(s,m.l-8,y+4,short(W[r.k].nama),{class:"lbl-s","text-anchor":"end",style:"fill:var(--text)"});
+      el("line",{x1:X(r.b),x2:X(r.a),y1:y,y2:y,stroke:"#e6b48a","stroke-width":2.5,"stroke-linecap":"round"},s);
+      el("circle",{cx:X(r.a),cy:y,r:4.5,fill:"#f4a061",stroke:"#fff","stroke-width":1.5},s);el("circle",{cx:X(r.b),cy:y,r:4.5,fill:"#6d2900",stroke:"#fff","stroke-width":1.5},s);
+      text(s,X(r.a)+8,y+4,sgn(r.b-r.a),{class:"lbl-s num"});
+      const hr=el("rect",{x:0,y:y-rh/2,width:Wd,height:rh,class:"hit",tabindex:0,"aria-label":`${W[r.k].nama}: ${fmt(r.a)} ke ${fmt(r.b)} persen`},s);
+      bindTip(hr,`<b>${esc(W[r.k].nama)}</b><br>2010: <span class="num">${fmt(r.a)}%</span><br>${Y1}: <span class="num">${fmt(r.b)}%</span><br>Perubahan: <span class="num">${sgn(r.b-r.a)}</span> poin`)});
+    const big=rows[0],small=rows[rows.length-1];
+    $("#fDumb").innerHTML=`Semua 35 wilayah turun. Penurunan terbesar di <b>${esc(W[big.k].nama)}</b> (<span class="num">${sgn(big.b-big.a)}</span> poin), terkecil di <b>${esc(W[small.k].nama)}</b> (<span class="num">${sgn(small.b-small.a)}</span> poin), yang memang sudah rendah sejak awal.`})();
+  // table
+  const cols=[{k:"nama",t:"Wilayah"},{k:"jenis",t:"Jenis"},{k:"p0a",t:"P0 2010",r:1,f:v=>fmt(v)},{k:"p0",t:"P0 "+Y1,r:1,f:v=>fmt(v)},{k:"dp",t:"Δ poin",r:1,f:v=>sgn(v)},{k:"jml",t:"Miskin "+Y1+" (rb)",r:1,f:v=>fmt(v)},{k:"gk",t:"Garis kemiskinan (Rp)",r:1,f:v=>fmt0(v)}];
+  const data=KODES.map(k=>{const w=W[k];return{nama:w.nama,jenis:w.jenis,p0a:w.p0[0],p0:p0(k,Y1),dp:p0(k,Y1)-w.p0[0],jml:w.jumlah[YRS.length-1],gk:w.gk[YRS.length-1]}});
+  sortableTable($("#tblDesk"),cols,data,"p0",-1,`Tabel P0 35 kabupaten/kota 2010 dan ${Y1}`);
+}
+function sortableTable(host,cols,data,sk,dir,caption){
+  function draw(){const rows=data.slice().sort((a,b)=>{const x=a[sk],y=b[sk];return (typeof x==="string"?x.localeCompare(y):x-y)*dir});
+    host.innerHTML=`<table><caption class="sr">${esc(caption)}</caption><thead><tr>${cols.map(c=>`<th class="${c.r?"r":""}" aria-sort="${c.k===sk?(dir>0?"ascending":"descending"):"none"}"><button data-k="${c.k}">${esc(c.t)}${c.k===sk?(dir>0?" ↑":" ↓"):""}</button></th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td class="${c.r?"r num":""}">${c.f?c.f(r[c.k]):esc(r[c.k])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    host.querySelectorAll("th button").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k===sk)dir=-dir;else{sk=k;dir=typeof data[0][k]==="string"?1:-1}draw();host.querySelector(`th button[data-k="${k}"]`).focus()})}
+  draw()}
+
+/* ================= DIAGNOSTIK ================= */
+const DG=D.diagnostik;
+const XV={rls:{t:"Rata-rata lama sekolah (tahun)",s:"RLS"},tpt:{t:"Tingkat pengangguran terbuka (%)",s:"TPT"},gk:{t:"Garis kemiskinan (Rp ribu/kapita/bln)",s:"Garis kemiskinan"}};
+function scatter(host,{pts,xk,yk,xl,yl,label,fit,tipOf,zeroLines}){
+  host.innerHTML="";const Wd=cw(host),h=Wd<480?300:360,m={t:14,r:18,b:42,l:48};
+  const xs=pts.map(p=>p[xk]),ys=pts.map(p=>p[yk]);const nx=nice(Math.min(...xs),Math.max(...xs),6),ny=nice(Math.min(...ys,zeroLines?0:Infinity),Math.max(...ys),5);
+  const X=lin(nx.lo,nx.hi,m.l,Wd-m.r),Y=lin(ny.lo,ny.hi,h-m.b,m.t);const s=svg(Wd,h,label);host.appendChild(s);
+  yAxis(s,Y,ny.ticks,m.l,Wd-m.r,v=>fmt(v,ny.step<1?1:0));
+  const ax=el("g",{class:"ax"},s);nx.ticks.forEach(t=>text(ax,X(t),h-m.b+18,fmt(t,nx.step<1?1:0),{"text-anchor":"middle"}));
+  text(s,(m.l+Wd-m.r)/2,h-4,xl,{class:"lbl-s","text-anchor":"middle"});const yt=text(s,12,(m.t+h-m.b)/2,yl,{class:"lbl-s","text-anchor":"middle",transform:`rotate(-90 12 ${(m.t+h-m.b)/2})`});
+  if(zeroLines){el("line",{x1:X(0),x2:X(0),y1:m.t,y2:h-m.b,stroke:"var(--faint)","stroke-dasharray":"3 3"},s)}
+  if(fit){el("line",{x1:X(nx.lo),x2:X(nx.hi),y1:Y(fit.intercept+fit.slope*nx.lo),y2:Y(fit.intercept+fit.slope*nx.hi),stroke:"var(--muted)","stroke-width":2,"stroke-dasharray":"1 0"},s)}
+  // labels for extremes
+  const ext=pts.slice().sort((a,b)=>b[yk]-a[yk]);const lab=new Set([ext[0].kode,ext[1].kode,ext[ext.length-1].kode]);
+  pts.forEach(p=>{const cx=X(p[xk]),cy=Y(p[yk]),kota=W[p.kode].jenis==="kota";
+    const mk=kota?el("rect",{x:cx-5,y:cy-5,width:10,height:10,rx:2,fill:"var(--s3)",stroke:"#fff","stroke-width":2},s):el("circle",{cx,cy,r:5.5,fill:"var(--s1)",stroke:"#fff","stroke-width":2},s);
+    if(lab.has(p.kode)){const right=cx>Wd-140;text(s,right?cx-8:cx+8,cy-8,short(W[p.kode].nama),{class:"lbl-s","text-anchor":right?"end":"start",style:"fill:var(--text);paint-order:stroke;stroke:#fff;stroke-width:3px"})}
+    const hc=el("circle",{cx,cy,r:11,class:"hit",tabindex:0,"aria-label":tipOf(p).replace(/<[^>]+>/g," ")},s);bindTip(hc,tipOf(p))});
+  return s}
+function renderDiag(){
+  let xk="rls";
+  const draw=()=>{const k=DG.kor[xk];
+    $("#scatSub").textContent=`Tiap titik = satu kabupaten/kota (n = ${k.n}). Sumbu Y: P0 2025 (%).`;
+    scatter($("#chScat"),{pts:DG.titik,xk,yk:"p0",xl:XV[xk].t,yl:"P0 2025 (%)",label:`Sebaran P0 terhadap ${XV[xk].s} 2025`,fit:k,tipOf:p=>`<b>${esc(W[p.kode].nama)}</b><br>P0: <span class="num">${fmt(p.p0)}%</span><br>${XV[xk].s}: <span class="num">${fmt(p[xk],xk==="gk"?1:2)}</span>`});
+    const kuat=Math.abs(k.r)>=.5?"kuat":Math.abs(k.r)>=.3?"sedang":"lemah";const sig=k.p<0.05;
+    const txt={rls:`Wilayah dengan penduduk dewasa yang lebih lama bersekolah cenderung lebih sedikit penduduk miskinnya. Setiap tambahan 1 tahun RLS sejalan dengan P0 sekitar <b class="num">${fmt(Math.abs(k.slope))}</b> poin lebih rendah.`,
+      tpt:`Antarwilayah, pengangguran terbuka hampir tidak terkait dengan P0. Kota punya TPT tinggi tetapi P0 rendah, sedangkan banyak kabupaten miskin justru ber-TPT rendah, karena penduduknya bekerja di sektor informal/pertanian dengan pendapatan rendah.`,
+      gk:`Garis kemiskinan lebih tinggi di wilayah yang lebih makmur (harga dan pola konsumsi lebih mahal), sehingga hubungannya dengan P0 negatif. Ini bukan berarti menaikkan garis menurunkan kemiskinan.`}[xk];
+    $("#fScat").innerHTML=`Korelasi <b>${kuat}</b> (r = <span class="num">${fmt(k.r,2)}</span>, ρ = <span class="num">${fmt(k.rho,2)}</span>, p ${sig?"< 0,05":"= "+fmt(k.p,2)}). ${txt}`};
+  $$("#segX button").forEach(b=>b.onclick=()=>{xk=b.dataset.x;$$("#segX button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});draw();
+  const o=DG.ols;const nm={konstanta:"Konstanta",rls:"RLS (tahun)",tpt:"TPT (%)"};
+  $("#tblOls").innerHTML=`<div class="tbl-wrap" style="max-height:none"><table><thead><tr><th>Variabel</th><th class="r">Koefisien</th><th class="r">Galat baku</th><th class="r">p</th></tr></thead><tbody>${o.koef.map(c=>`<tr><td>${nm[c.var]}</td><td class="r num">${fmt(c.b,3)}</td><td class="r num">${fmt(c.se,3)}</td><td class="r num">${c.p<0.001?"< 0,001":fmt(c.p,3)}</td></tr>`).join("")}</tbody></table></div><p class="note">R² = <span class="num">${fmt(o.r2,3)}</span>, n = ${o.n}.</p>`;
+  const rl=o.koef.find(c=>c.var==="rls"),tp=o.koef.find(c=>c.var==="tpt");
+  $("#fOls").innerHTML=`Setelah TPT dikendalikan, RLS tetap bermakna (b = <span class="num">${fmt(rl.b,2)}</span>, p < 0,001), sedangkan TPT tidak (p = <span class="num">${fmt(tp.p,2)}</span>). Dua variabel ini menjelaskan sekitar <b>${fmt(o.r2*100,0)}%</b> variasi P0 antarwilayah; sisanya faktor lain yang belum diamati.`;
+  const P=DG.persisten;const li=(arr,y)=>`<ol style="margin:4px 0;padding-left:20px">${arr.map(k=>`<li>${esc(short(W[k].nama))} <span class="num" style="color:var(--muted)">${fmt(p0(k,y))}%</span></li>`).join("")}</ol>`;
+  $("#persist").innerHTML=`<div class="grid g2" style="gap:10px"><div><h3>2010</h3>${li(P.top5_awal,2010)}</div><div><h3>${Y1}</h3>${li(P.top5_akhir,Y1)}</div></div>`;
+  const both=P.top5_awal.filter(k=>P.top5_akhir.includes(k)).length;
+  $("#fPersist").innerHTML=`Korelasi peringkat P0 2010 dan ${Y1}: ρ = <b class="num">${fmt(P.rho,2)}</b>. Semua wilayah membaik, tetapi urutannya hampir sama; ${both} dari 5 wilayah termiskin 2010 masih di lima besar ${Y1}. Kemiskinan Jawa Tengah bersifat <b>struktural</b>, terutama di koridor selatan-barat (Kebumen, Wonosobo, Banjarnegara) dan pantura barat (Brebes, Pemalang).`;
+  const S=DG.syok;
+  scatter($("#chSyok"),{pts:S.titik,xk:"d_tpt",yk:"d_p0",xl:"Perubahan TPT 2019→2020 (poin)",yl:"Perubahan P0 2019→2021 (poin)",label:"Guncangan pandemi: perubahan TPT vs perubahan P0",zeroLines:true,tipOf:p=>`<b>${esc(W[p.kode].nama)}</b><br>ΔTPT: <span class="num">${sgn(p.d_tpt)}</span><br>ΔP0: <span class="num">${sgn(p.d_p0)}</span>`});
+  const mean=(a,f)=>a.reduce((x,t)=>x+f(t),0)/a.length;const sk=S.titik.filter(t=>W[t.kode].jenis==="kota"),sb=S.titik.filter(t=>W[t.kode].jenis!=="kota");
+  $("#fSyok").innerHTML=`P0 naik di <b>${S.naik_p0} dari 35</b> wilayah saat pandemi. Rata-rata kenaikan TPT di kota <b class="num">${fmt(mean(sk,t=>t.d_tpt))}</b> poin vs kabupaten <b class="num">${fmt(mean(sb,t=>t.d_tpt))}</b>, tetapi kenaikan P0 kota hanya <b class="num">${fmt(mean(sk,t=>t.d_p0))}</b> vs kabupaten <b class="num">${fmt(mean(sb,t=>t.d_p0))}</b> poin (korelasi r = <span class="num">${fmt(S.r,2)}</span>, p = <span class="num">${fmt(S.p,2)}</span>). Guncangan pekerjaan di kota tidak langsung menjadi kemiskinan, mungkin karena pendapatan dasar lebih tinggi dan adanya bansos pandemi (dugaan, belum diuji di sini).`;
+}
+
+/* ================= PREDIKTIF ================= */
+const PR=D.prediktif;
+function renderPred(){
+  $("#nUji").textContent=PR.n_uji;
+  const order=["naif","drift5","redam","loglin"];
+  (function(){const host=$("#chMae");host.innerHTML="";const Wd=cw(host),m={t:6,r:52,b:24,l:Wd<480?128:170},gh=44,h=m.t+m.b+order.length*gh;
+    const mx=Math.max(...order.flatMap(k=>[PR.mae[k],PR.mae_noncovid[k]]));const n=nice(0,mx,4),X=lin(0,n.hi,m.l,Wd-m.r);
+    const s=svg(Wd,h,"Perbandingan MAE empat model");host.appendChild(s);
+    const g=el("g",{class:"ax grid-l"},s);n.ticks.forEach(t=>{el("line",{x1:X(t),x2:X(t),y1:m.t,y2:h-m.b},g);text(g,X(t),h-6,fmt(t,1),{"text-anchor":"middle"})});
+    order.forEach((k,i)=>{const y=m.t+i*gh;const best=k===PR.model_terpilih;
+      text(s,m.l-10,y+gh/2+4,PR.label[k]+(best?" ★":""),{class:best?"lbl-d":"lbl-s","text-anchor":"end",style:"fill:var(--text)"});
+      [[PR.mae[k],"var(--s1)",y+6],[PR.mae_noncovid[k],"#9db8e8",y+22]].forEach(([v,c,yy])=>{const bw=X(v)-m.l;
+        el("path",{d:`M${m.l},${yy}h${bw-4}a4,4 0 0 1 4,4v6a4,4 0 0 1 -4,4h${-(bw-4)}z`,fill:c},s);text(s,m.l+bw+6,yy+11,fmt(v,3),{class:"lbl-s num",style:"fill:var(--text)"})});
+      const hr=el("rect",{x:0,y,width:Wd,height:gh,class:"hit",tabindex:0,"aria-label":`${PR.label[k]}: MAE ${fmt(PR.mae[k],3)}, tanpa pandemi ${fmt(PR.mae_noncovid[k],3)}`},s);
+      bindTip(hr,`<b>${PR.label[k]}</b><br>MAE semua: <span class="num">${fmt(PR.mae[k],3)}</span> poin<br>Tanpa 2020–21: <span class="num">${fmt(PR.mae_noncovid[k],3)}</span> poin`)})})();
+  const t=PR.model_terpilih;
+  $("#fMae").innerHTML=`Model terpilih: <b>${PR.label[t]}</b>, MAE <b class="num">${fmt(PR.mae[t],3)}</b> poin, <b>${fmt(PR.perbaikan_vs_naif_persen,1)}%</b> lebih baik daripada naif (<span class="num">${fmt(PR.mae.naif,3)}</span>). Keunggulannya kecil: P0 bergerak lambat, jadi nilai tahun ini sudah tebakan yang kuat. Tanpa tahun pandemi, drift 5 tahun sedikit lebih baik, tetapi lebih buruk saat ada guncangan.`;
+  const yrs=Object.keys(PR.mae_tahun[t]).map(Number);
+  (function(){const host=$("#chMaeYr");host.innerHTML="";const Wd=cw(host),h=250,m={t:14,r:16,b:28,l:40};const all=yrs.flatMap(y=>[PR.mae_tahun[t][y],PR.mae_tahun.naif[y]]);
+    const n=nice(0,Math.max(...all),4),X=lin(yrs[0],yrs[yrs.length-1],m.l,Wd-m.r),Y=lin(0,n.hi,h-m.b,m.t);const s=svg(Wd,h,"MAE per tahun target");host.appendChild(s);
+    yAxis(s,Y,n.ticks,m.l,Wd-m.r,v=>fmt(v,1));const ax=el("g",{class:"ax"},s);yrs.forEach((y,i)=>{if(Wd>=480||i%3===0)text(ax,X(y),h-8,String(y),{"text-anchor":"middle"})});
+    [[PR.mae_tahun.naif,"var(--muted)","Naif"],[PR.mae_tahun[t],"var(--fc)",PR.label[t]]].forEach(([o,c,nm])=>{el("path",{d:yrs.map((y,i)=>(i?"L":"M")+X(y)+","+Y(o[y])).join(""),fill:"none",stroke:c,"stroke-width":2},s);
+      yrs.forEach(y=>{const cc=el("circle",{cx:X(y),cy:Y(o[y]),r:4,fill:c,stroke:"#fff","stroke-width":1.5,tabindex:0,"aria-label":`${nm} ${y}: ${fmt(o[y],3)}`},s);bindTip(cc,`<b>${y}</b> · ${esc(nm)}<br>MAE <span class="num">${fmt(o[y],3)}</span> poin`)})})})();
+  const sel=$("#fcRegion");sel.innerHTML=`<option value="prov">Provinsi Jawa Tengah</option>`+KODES.map(k=>`<option value="${k}">${esc(W[k].nama)}</option>`).join("");sel.value=RG.max_kode;
+  const draw=()=>{const k=sel.value;const isP=k==="prov";const vals=isP?PS.map(r=>r.p0):W[k].p0;const f=isP?PR.prov:PR.per_wilayah[k];const nm=isP?"Provinsi Jawa Tengah":W[k].nama;
+    $("#fcSub").innerHTML=`${esc(nm)}: P0 ${Y1} <b class="num">${fmt(vals[vals.length-1])}%</b> → perkiraan ${YN} <b class="num">${fmt(f.p0_pred)}%</b> (rentang 80%: <span class="num">${fmt(f.lo)}–${fmt(f.hi)}%</span>).`;
+    lineChart($("#chFc"),{series:[{vals,color:"var(--ink)",name:nm,w:2.2}],h:280,label:`Riwayat dan perkiraan P0 ${nm}`,fcast:{year:YN,val:f.p0_pred,lo:f.lo,hi:f.hi,last:vals[vals.length-1]}})};
+  sel.onchange=draw;draw();
+  const cols=[{k:"nama",t:"Wilayah"},{k:"now",t:"P0 "+Y1,r:1,f:v=>fmt(v)},{k:"pred",t:"Perkiraan "+YN,r:1,f:v=>fmt(v)},{k:"lo",t:"Batas bawah",r:1,f:v=>fmt(v)},{k:"hi",t:"Batas atas",r:1,f:v=>fmt(v)},{k:"d",t:"Δ poin",r:1,f:v=>sgn(v)}];
+  const data=KODES.map(k=>{const f=PR.per_wilayah[k];return{nama:W[k].nama,now:p0(k,Y1),pred:f.p0_pred,lo:f.lo,hi:f.hi,d:f.p0_pred-p0(k,Y1)}});
+  sortableTable($("#tblFc"),cols,data,"pred",-1,"Perkiraan P0 semua wilayah "+YN);
+}
+
+/* ================= PRESKRIPTIF ================= */
+const PK=D.preskriptif;
+const IND={p0:{t:`P0 ${Y1}`,h:"Makin tinggi, makin prioritas"},jumlah:{t:"Jumlah penduduk miskin",h:"Skala masalah (orang)"},laju:{t:`Laju penurunan ${PK.tahun.laju}`,h:"Penurunan lambat = prioritas"},pred:{t:`Perkiraan P0 ${YN}`,h:"Dari lapis prediktif"},rls:{t:`Lama sekolah (RLS) ${Y1}`,h:"RLS rendah = prioritas"},tpt:{t:"Pengangguran (TPT) 2025",h:"TPT tinggi = prioritas"}};
+const PROG={p0:"Graduasi & pemberdayaan ekonomi",jumlah:"Perluas cakupan perlindungan sosial",laju:"Evaluasi program (penurunan lambat)",pred:"Pantau ketat tahun depan",rls:"Pendidikan & keterampilan dewasa",tpt:"Pelatihan kerja & padat karya"};
+let wts={...PK.bobot_awal};
+const norm={};Object.keys(IND).forEach(c=>{const v=KODES.map(k=>PK.bahan[k][c]);const mn=Math.min(...v),mx=Math.max(...v);norm[c]={};KODES.forEach(k=>{let z=(PK.bahan[k][c]-mn)/(mx-mn||1);if(PK.arah[c]<0)z=1-z;norm[c][k]=z})});
+function scores(){const tot=Object.values(wts).reduce((a,b)=>a+b,0)||1;return KODES.map(k=>{const comp={};let sc=0;Object.keys(IND).forEach(c=>{comp[c]=norm[c][k];sc+=wts[c]/tot*norm[c][k]});
+  const tags=Object.keys(IND).filter(c=>c!=="pred"&&wts[c]>0&&comp[c]>=.6).sort((a,b)=>comp[b]*wts[b]-comp[a]*wts[a]).slice(0,2);return{k,sc:sc*100,comp,tags}}).sort((a,b)=>b.sc-a.sc)}
+let presView="list";
+function renderPresWeights(){const host=$("#weights");host.innerHTML="";const tot=Object.values(wts).reduce((a,b)=>a+b,0)||1;
+  Object.keys(IND).forEach(c=>{const d=document.createElement("div");d.className="w";const id="w-"+c;
+    d.innerHTML=`<label for="${id}">${IND[c].t}</label><span class="num" id="${id}-v">${fmt(100*wts[c]/tot,0)}%</span><input type="range" id="${id}" min="0" max="50" step="5" value="${wts[c]}" aria-describedby="${id}-h"><span class="hint" id="${id}-h">${IND[c].h}</span>`;
+    host.appendChild(d);d.querySelector("input").addEventListener("input",e=>{wts[c]=+e.target.value;const t2=Object.values(wts).reduce((a,b)=>a+b,0)||1;Object.keys(IND).forEach(cc=>{$("#w-"+cc+"-v").textContent=fmt(100*wts[cc]/t2,0)+"%"});renderPresOut()})})}
+function renderPresOut(){const S=scores(),bud=Math.max(0,+$("#budget").value||0);const wsum=S.reduce((a,s)=>a+s.sc*PK.bahan[s.k].jumlah,0)||1;S.forEach(s=>s.alloc=bud*s.sc*PK.bahan[s.k].jumlah/wsum);
+  $("#presSub").textContent=`Skor 0–100 dari bobot saat ini. ${presView==="list"?"Label = arah program yang dipicu aturan.":""}`;
+  const host=$("#presView");
+  if(presView==="list"){host.innerHTML=`<ol class="rank">${S.slice(0,10).map((s,i)=>`<li><span class="pos">${i+1}</span><span class="nm">${esc(W[s.k].nama)} <span class="num" style="color:var(--muted);font-weight:400;font-size:13px">· P0 ${fmt(PK.bahan[s.k].p0)}% · ${fmt(PK.bahan[s.k].jumlah,1)} rb · Rp${fmt(s.alloc,1)} M</span></span><span class="sc">${fmt(s.sc,1)}</span><span class="bar"><span style="width:${s.sc.toFixed(1)}%"></span></span><span class="tags">${s.tags.length?s.tags.map(c=>`<span class="tag">${PROG[c]}</span>`).join(""):'<span class="tag" style="background:var(--line-2);color:var(--muted)">Tidak ada indikator ≥ 0,6</span>'}</span></li>`).join("")}</ol>
+    <p class="note">Rp … M = bagian simulasi pagu. Lima teratas menyerap <b class="num">${fmt(100*S.slice(0,5).reduce((a,s)=>a+s.alloc,0)/(bud||1),0)}%</b> pagu.</p>`}
+  else if(presView==="map"){host.innerHTML=`<div id="presMap"></div><div class="legend"><span><i style="background:var(--e5)"></i>Peringkat 1–5</span><span><i style="background:var(--e3)"></i>6–10</span><span><i style="background:var(--e1)"></i>11–20</span><span><i style="background:#e9ecf2"></i>21–35</span></div>`;
+    const pos={};S.forEach((s,i)=>pos[s.k]=i+1);
+    drawMap($("#presMap"),{valueOf:k=>pos[k],colorOf:k=>pos[k]<=5?"var(--e5)":pos[k]<=10?"var(--e3)":pos[k]<=20?"var(--e1)":"#e9ecf2",label:"Peta peringkat prioritas",tipOf:k=>{const s=S.find(x=>x.k===k);return `<b>${esc(W[k].nama)}</b><br>Peringkat <span class="num">${pos[k]}</span> · skor <span class="num">${fmt(s.sc,1)}</span>`}})}
+  else{const cols=[{k:"pos",t:"#",r:1,f:v=>v},{k:"nama",t:"Wilayah"},{k:"sc",t:"Skor",r:1,f:v=>fmt(v,1)},...Object.keys(IND).map(c=>({k:"c_"+c,t:IND[c].t.replace(/ \d{4}.*/,""),r:1,f:v=>fmt(v,2)})),{k:"alloc",t:"Pagu (Rp M)",r:1,f:v=>fmt(v,1)}];
+    const data=S.map((s,i)=>{const o={pos:i+1,nama:W[s.k].nama,sc:s.sc,alloc:s.alloc};Object.keys(IND).forEach(c=>o["c_"+c]=s.comp[c]);return o});
+    host.innerHTML='<div class="tbl-wrap" id="tblPres"></div><p class="note">Kolom indikator = skor ternormalisasi 0–1 (1 = paling butuh perhatian).</p>';sortableTable($("#tblPres"),cols,data,"sc",-1,"Skor prioritas 35 wilayah")}}
+function renderPres(){renderPresWeights();renderPresOut();
+  $("#wReset").onclick=()=>{wts={...PK.bobot_awal};renderPresWeights();renderPresOut()};
+  $("#budget").oninput=renderPresOut;
+  $$("#segPres button").forEach(b=>b.onclick=()=>{presView=b.dataset.v;$$("#segPres button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderPresOut()})}
+
+/* ================= DATA ================= */
+function renderData(){const files=[
+  {f:"kemiskinan_kabkota_2010_2026.csv",d:"Garis kemiskinan, jumlah & persentase penduduk miskin. 612 baris (36 wilayah × 17 tahun)."},
+  {f:"tpt_kabkota.csv",d:"Tingkat pengangguran terbuka (Agustus). 540 baris, 2010–2025 tanpa 2016."},
+  {f:"rls_kabkota.csv",d:"Rata-rata lama sekolah. 252 baris, 2020–2026."}];
+  $("#dlList").innerHTML=files.map(x=>`<div class="file"><div><b>${x.f}</b><span>${x.d}</span></div><button class="btn pri" data-f="${x.f}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Unduh CSV</button></div>`).join("")+
+   `<div class="file"><div><b>data.json</b><span>Hasil olahan semua lapis analitik (keluaran bangun_data.py).</span></div><button class="btn" data-f="data.json">Unduh JSON</button></div>`;
+  $$("#dlList button").forEach(b=>b.onclick=async()=>{const f=b.dataset.f;const txt=f==="data.json"?JSON.stringify(D,null,1):CSV[f];
+    // di claude.ai: pakai kapabilitas "downloads"; di luar (file lokal/GitHub Pages): unduh lewat Blob
+    if(window.claude&&window.claude.use){try{const dl=await window.claude.use("downloads");if(dl){await dl.save({filename:f,data:txt});return}}catch(e){if(e&&e.name!=="TypeError")return}}
+    const blob=new Blob([txt],{type:f.endsWith(".json")?"application/json":"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=f;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)})}
+
+/* ================= path cards ================= */
+(function(){const t=PR.model_terpilih;const top=scores()[0];
+  const c=[["deskriptif","1 · Deskriptif","Apa yang terjadi?",`P0 turun ${fmt(RG.p0_prov_awal-RG.p0_prov)} poin sejak 2010; kabupaten rata-rata ${fmt(RG.rata_kab)}% vs kota ${fmt(RG.rata_kota)}%.`],
+   ["diagnostik","2 · Diagnostik","Mengapa?",`Lama sekolah paling terkait (r = ${fmt(DG.kor.rls.r,2)}); pengangguran hampir tidak (r = ${fmt(DG.kor.tpt.r,2)}).`],
+   ["prediktif","3 · Prediktif",`Bagaimana ${YN}?`,`Perkiraan P0 provinsi ${fmt(PR.prov.p0_pred)}% (${fmt(PR.prov.lo)}–${fmt(PR.prov.hi)}). Galat uji ${fmt(PR.mae[t],2)} poin.`],
+   ["preskriptif","4 · Preskriptif","Apa yang didahulukan?",`Dengan bobot awal, prioritas teratas: ${short(W[top.k].nama)}. Bobot bisa Anda ubah.`]];
+  $("#paths").innerHTML=c.map(x=>`<a class="pathc" href="#${x[0]}"><span class="n">${x[1]}</span><b>${x[2]}</b><p>${esc(x[3])}</p><span class="go">Buka analisis →</span></a>`).join("")})();
+
+/* ================= router ================= */
+const done={};const R={ringkasan:()=>{renderMap();renderRegion()},deskriptif:renderDesk,diagnostik:renderDiag,prediktif:renderPred,preskriptif:renderPres,data:renderData};
+function route(){let p=(location.hash||"#ringkasan").slice(1);if(!R[p])p="ringkasan";
+  $$(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));$$(".nav a").forEach(a=>a.setAttribute("aria-current",a.dataset.p===p?"page":"false"));
+  if(!done[p]){R[p]();done[p]=1}closeMenu();hideTip();
+  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".nav")){const h=$("#p-"+p+" h1");h.setAttribute("tabindex","-1");h.focus({preventScroll:true})}
+  window.scrollTo({top:0});document.title=($("#p-"+p+" h1").textContent.slice(0,60))+" · Lentera Jateng"}
+addEventListener("hashchange",route);
+let rz,lastW=innerWidth;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(innerWidth-lastW)<40)return;lastW=innerWidth;const p=(location.hash||"#ringkasan").slice(1);if(R[p])R[p]()},200)});
+const side=$("#side"),scrim=$("#scrim"),mb=$("#menuBtn");
+function closeMenu(){side.classList.remove("open");scrim.classList.remove("on");mb.setAttribute("aria-expanded","false")}
+mb.onclick=()=>{const o=!side.classList.contains("open");side.classList.toggle("open",o);scrim.classList.toggle("on",o);mb.setAttribute("aria-expanded",String(o));if(o)side.querySelector("a").focus()};
+scrim.onclick=closeMenu;addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
+route();
+})();
+</script>
+</body>
+</html>

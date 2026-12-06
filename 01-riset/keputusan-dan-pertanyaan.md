@@ -1,41 +1,24 @@
-# Keputusan dan Empat Pertanyaan Analitik
+# Keputusan dan pertanyaan analitik
 
-Penanggung jawab: Muhammad Dezra Aria · draf disusun bersama harness AI (lihat `LOG-AI.md`) · versi TK1, 26 Nov 2026
+Penanggung jawab: Muhammad Dezra Aria · 6 Des 2026 (proses pembuatan di `LOG-AI.md`)
 
-## Pengguna
-**Pemilik warung makan penyetan/lalapan di Kota Semarang** (peran nyata yang banyak ditemui di sekitar kampus: warung kecil, satu outlet, belanja sendiri ke pasar tradisional). Bahan yang harganya paling bergejolak dan paling banyak dipakai: **cabai rawit merah, cabai merah keriting, bawang merah, bawang putih** (beras medium dipakai sebagai pembanding yang stabil).
+## Keputusan
+**Siapa:** tim perencana penanggulangan kemiskinan di tingkat provinsi Jawa Tengah (perencana pembangunan atau dinas sosial).
+**Kapan:** setiap tahun, setelah BPS Jawa Tengah memperbarui tabel kemiskinan kabupaten/kota. Tabel 2026 tercatat "Terakhir Diperbarui: 21 Oktober 2026" (tangkapan layar `bukti/2026-12-06_bps-jateng-tabel-kemiskinan-2026.jpg`).
+**Apa yang diputuskan:** 10 kabupaten/kota mana yang didahulukan untuk perhatian dan anggaran tahun berikutnya, dan arah program apa yang ditekankan di tiap wilayah (perlindungan sosial, pendidikan & keterampilan, pelatihan kerja, atau pemberdayaan ekonomi).
 
-## Keputusan (satu kalimat)
-> **Setiap Sabtu sore, pemilik warung memutuskan berapa kg cabai rawit merah, cabai merah keriting, bawang merah, dan bawang putih yang dibeli untuk minggu berikutnya: dibeli sekaligus pada belanja Sabtu, atau sebagian ditunda ke belanja tengah minggu (Rabu).**
-
-Mengapa keputusan ini layak dibantu data:
-- **Berulang setiap minggu** → sistem dipakai terus dan tiap minggu menghasilkan data uji untuk model di TK3.
-- **Harganya benar-benar bergejolak.** Dari data PIHPS Kota Semarang Jan 2021 s.d. 26 Nov 2026 (307 minggu), rata-rata harga mingguan cabai rawit merah berubah **≥ 10% dari minggu sebelumnya pada 151 minggu**, cabai merah keriting 125 minggu, dan bawang merah 54 minggu. Beras medium tidak pernah (0 minggu). Angka ini dihitung dari data yang diambil 26 Nov 2026 (lihat `sumber-data.md`).
-- **Ada batasan nyata.** Cabai segar tidak tahan lama, jadi tidak bisa ditimbun berminggu-minggu, dan modal belanja mingguan warung terbatas.
+Dasbor ini **membantu diskusi**, bukan menggantikan keputusan. Efektivitas program dan data penerima bantuan tidak termasuk dalam data kami.
 
 ## Empat pertanyaan
-Satuan yang sama untuk keempatnya: **harga Rp per kg, per komoditas, per minggu** (pasar tradisional Kota Semarang), ditambah **kg dibeli per komoditas per minggu** untuk pertanyaan preskriptif.
 
-| Jenis | Pertanyaan |
-|---|---|
-| **Deskriptif** | Berapa rata-rata, minimum, dan maksimum harga mingguan cabai rawit merah, cabai merah keriting, bawang merah, dan bawang putih di pasar tradisional Kota Semarang sejak 2021, dan berapa kali harganya berubah ≥ 10% dari minggu ke minggu? |
-| **Diagnostik** | Mengapa harga melonjak pada minggu-minggu tertentu? Apakah lonjakan terkumpul di sekitar Ramadan–Idulfitri, Natal–Tahun Baru, libur panjang/cuti bersama, atau bulan-bulan musim hujan (Nov–Mar)? |
-| **Prediktif** | Berapa harga mingguan tiap bumbu di Kota Semarang pada minggu depan, dan seberapa besar peluang harganya naik lebih dari 10%? |
-| **Preskriptif** | Berapa kg tiap bumbu yang sebaiknya dibeli Sabtu ini dan berapa yang ditunda ke Rabu, bila **kebutuhan mingguan warung** diketahui, **modal belanja mingguan** dibatasi, dan **cabai segar hanya tahan beberapa hari** (angka batas diisi pemilik warung), supaya total biaya bumbu seminggu sekecil mungkin tanpa kehabisan stok? |
+| Lapis | Pertanyaan | Data | Jawaban di dasbor | Mengubah keputusan? |
+|---|---|---|---|---|
+| 1. Deskriptif | Bagaimana P0 provinsi dan 35 kab/kota berubah 2010–2026, dan wilayah mana yang tertinggi sekarang? | Kemiskinan kab/kota 2010–2026 | P0 turun 16,11% → 9,21%; Brebes tertinggi 2026 (13,89%); rata-rata kabupaten 9,65% vs kota 5,54% | Ya: menentukan daftar awal wilayah berisiko |
+| 2. Diagnostik | Indikator apa yang bergerak bersama P0 antarwilayah (lama sekolah, pengangguran, garis kemiskinan), dan apakah peta kemiskinan bertahan dari tahun ke tahun? | + TPT, RLS | RLS r = −0,68 (p < 0,001); TPT r = 0,16 (p = 0,36); ρ peringkat 2010–2026 = 0,94 | Ya: menentukan arah program (pendidikan lebih relevan daripada program pengangguran terbuka) |
+| 3. Prediktif | Berapa P0 tiap kab/kota pada Maret 2027, dan apakah model lebih baik daripada tebakan naif? | Seri P0 per wilayah | Drift teredam, MAE 0,553 vs naif 0,571 poin (backtest 350 tebakan); P0 provinsi 2027 diperkirakan 8,95% (7,84–9,74) | Sedikit: urutan wilayah hampir sama dengan tahun ini; berguna untuk memberi tanda wilayah yang penurunannya melambat |
+| 4. Preskriptif | Dengan bobot kebijakan yang dipilih, 10 wilayah mana yang didahulukan dan arah program apa yang dipicu indikatornya? | Enam indikator di atas | Indeks berbobot (slider), aturan label program, simulasi pagu | Ya: inilah keluaran yang dibawa ke rapat |
 
-Rantai jawabannya: deskriptif menunjukkan komoditas mana yang bergejolak → diagnostik mencari pola waktunya → prediktif memperkirakan harga minggu depan → preskriptif mengubah perkiraan itu menjadi jumlah kg yang dibeli hari ini dibanding ditunda.
-
-## Uji: apakah tiap pertanyaan membantu keputusan? (langkah 4, slide 23)
-Perintah yang dipakai (ke harness AI):
-> "Ini keputusan dan empat pertanyaan analitik kami: [tempel]. Untuk tiap pertanyaan, jelaskan apakah jawabannya membantu keputusan itu. Tandai pertanyaan yang jawabannya tidak akan mengubah keputusan. Jangan menambah pertanyaan baru."
-
-| Pertanyaan | Catatan AI | Tindakan kelompok |
-|---|---|---|
-| Deskriptif | Membantu: menentukan komoditas mana yang layak diputuskan mingguan. Draf awal memuat **beras**, yang harganya hampir tidak berubah (0 minggu ≥ 10%), sehingga **tidak akan mengubah keputusan**. | Beras dikeluarkan dari keputusan, dipakai hanya sebagai pembanding. |
-| Diagnostik | Membantu: bila lonjakan terkumpul di periode yang bisa diduga (Ramadan, Nataru), pemilik bisa membeli lebih awal. Catatan: "musim hujan" **tidak bisa diuji dengan data cuaca**, karena sumber BMKG yang dicek hanya memberi prakiraan 3 hari tanpa riwayat. | Musim hujan diuji hanya sebagai pendekatan kalender (bulan Nov–Mar), dan keterbatasan ini ditulis. |
-| Prediktif | Membantu langsung: keputusan menunda ke Rabu hanya masuk akal bila harga diperkirakan turun. | Tetap. |
-| Preskriptif | Membantu, tetapi tanpa batasan sarannya akan selalu "beli saat murah sebanyak-banyaknya". | Ditambah tiga batasan: kebutuhan mingguan, modal, daya simpan cabai. |
-
-## Yang belum diketahui (diisi di TK2)
-- Kebutuhan mingguan per bumbu (kg), modal belanja mingguan, dan daya simpan cabai di warung: perlu wawancara singkat dengan pemilik warung (dengan pemberitahuan data).
-- Apakah harga PIHPS (2 pasar sampel) mewakili pasar tempat warung belanja. Ada ulasan pengguna yang mengeluhkan selisih harga (lihat `riset-kreatif.md`).
+## Batasan yang disepakati
+- P0 kabupaten/kota berasal dari survei sampel (Susenas Maret); selisih di bawah ±0,5 poin bisa masih dalam galat sampel.
+- Analisis diagnostik = asosiasi antarwilayah, bukan sebab-akibat, dan tidak otomatis berlaku untuk rumah tangga.
+- Bobot preskriptif adalah pilihan nilai, bukan hasil hitungan. Bobot awal 30/25/15/10/10/10 dipakai kelompok sebagai titik awal: tingkat dan jumlah kemiskinan diberi bobot terbesar karena itu ukuran utama masalahnya. Pengguna bisa mengubahnya lewat slider.

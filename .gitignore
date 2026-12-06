@@ -1,10 +1,9 @@
-# Rahasia dan data mentah — tidak boleh masuk repo (TK1, slide 5)
+# Rahasia dan data mentah — tidak boleh masuk repo
 .env
 .env.*
 data/mentah/
-raw_*.csv
 
-# Python (dari templat .gitignore Python)
+# Python
 __pycache__/
 *.py[cod]
 .venv/
