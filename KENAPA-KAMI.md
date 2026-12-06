@@ -1,6 +1,6 @@
 # KENAPA KAMI (v2 — Lentera Jateng)
 
-Penanggung jawab: Muhammad Dezra Aria · 6 Des 2026 · v1 (proyek harga bumbu) ada di tag `arsip-tk1`
+Penanggung jawab: Muhammad Dezra Aria · 6 Des 2026 · v1 (proyek harga bumbu) ada di cabang `arsip-tk1`
 
 ## Masalah
 Angka kemiskinan kabupaten/kota sudah dipublikasikan BPS setiap tahun, tetapi dalam bentuk tabel per tahun. Untuk menjawab "wilayah mana yang didahulukan tahun depan?", perencana harus menggabungkan sendiri belasan tabel, mencari faktor pendamping di tabel lain, dan menebak arah tahun berikutnya.

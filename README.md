@@ -58,4 +58,4 @@ Abrar Mohammad Fathur (12010223140022) · Muhammad Dezra Aria (12010223140038) �
 - Batas wilayah: GADM (<https://gadm.org>), melalui <https://github.com/rifani/geojson-political-indonesia>. Bebas untuk penggunaan akademik/non-komersial.
 - Rancangan antarmuka: pedoman *ui-ux-pro-max* dan struktur komponen Stat Card (chatcn) di 21st.dev.
 
-Proyek sebelumnya (TK1 harga bumbu, P8–P10 sentimen NusaX) diarsipkan di tag git `arsip-tk1`.
+Proyek sebelumnya (TK1 harga bumbu, P8–P10 sentimen NusaX) diarsipkan di cabang git `arsip-tk1`.

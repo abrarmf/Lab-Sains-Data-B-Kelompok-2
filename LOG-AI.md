@@ -1,14 +1,14 @@
 # LOG-AI.md
 
 Catatan setiap pekerjaan AI yang hasilnya masuk repo. **"Dicek"** berisi apa yang diperiksa, apa yang salah, dan apa yang diperbaiki. Pemeriksaan di log ini dijalankan lewat harness (skrip, browser, render) dan ditulis apa adanya.
-Log proyek sebelumnya (TK1, P8–P10) ada di tag git `arsip-tk1`.
+Log proyek sebelumnya (TK1, P8–P10) ada di cabang git `arsip-tk1`.
 
 ---
 
 ## 6 Des 2026, Abrar — ganti proyek ke kemiskinan Jawa Tengah (harness: Claude Code)
 Perintah: "Buat website seperti contoh HTML ini dengan data yang valid dan bisa dianalisis (deskriptif, diagnostik, prediktif, preskriptif) tentang kemiskinan atau anak tidak sekolah di Jawa Tengah. Beri penjelasan analisis di setiap halaman, sertakan file data dan link sumber, buat nama dan tampilan yang tidak meniru contoh, pakai 21st.dev dan ui-ux-pro-max, beri kredit anggota di footer. Rapikan GitHub dan perbarui setiap folder."
 Hasil   : AI memilih **kemiskinan** karena BPS Jateng punya tabel kab/kota yang konsisten 2010–2026. Nama: **Lentera Jateng**.
-Dicek   : Proyek TK1 (harga bumbu) dan P8–P10 tidak hilang: diarsipkan di tag `arsip-tk1`.
+Dicek   : Proyek TK1 (harga bumbu) dan P8–P10 tidak hilang: diarsipkan di cabang `arsip-tk1`.
 
 ## 6 Des 2026, Abrar — pengambilan data BPS (`data/bersih/`)
 Perintah: "Ambil tabel kemiskinan kab/kota, TPT, dan RLS dari situs BPS Jateng untuk semua tahun yang tersedia, simpan sebagai CSV, lalu cocokkan dengan sumber."
@@ -43,5 +43,5 @@ Dicek   :
 - **Syarat pakai BPS** (<https://jateng.bps.go.id/id/term-of-use>) dibaca: konten bebas dipakai, termasuk komersial, dengan kewajiban menyebut judul, tanggal akses, dan tautan, serta tidak menyiratkan dukungan BPS. Ditambahkan ke dasbor dan README.
 - **Palet:** pasangan warna kabupaten/kota yang benar-benar dipakai (`#257de0`/`#00a383`) diuji ulang, karena catatan sebelumnya memakai hasil uji pasangan biru/oranye. Tritan ΔE 5,5 → kota tetap dibedakan dengan bentuk dan label.
 - **Skrip dijalankan ulang:** `bangun_data.py` + `rakit_html.py` menghasilkan angka yang sama.
-- **Dihapus karena tidak dipakai di proyek ini:** skill `xlsx` dan berkas ujinya, sambungan Google Sheets TK1, tabel uji commit anggota, PR/cabang TK1 (diarsipkan di tag `arsip-tk1`).
+- **Dihapus karena tidak dipakai di proyek ini:** skill `xlsx` dan berkas ujinya, sambungan Google Sheets TK1, tabel uji commit anggota, PR/cabang TK1 (diarsipkan di cabang `arsip-tk1`).
 
