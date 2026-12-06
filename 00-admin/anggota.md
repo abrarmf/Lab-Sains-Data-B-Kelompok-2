@@ -2,9 +2,9 @@
 
 | Nama | NIM | Akun GitHub | Peran |
 |---|---|---|---|
-| Abrar Mohammad Fathur | 12010223140022 | [abrarmf](https://github.com/abrarmf) | Ketua; pemilik repo; harness dan sumber data (`01-riset/sumber-data.md`, `HARNESS.md`) |
-| Muhammad Dezra Aria | 12010223140038 | [dezraaria11](https://github.com/dezraaria11) | Keputusan & pertanyaan, `KENAPA-KAMI.md`, riset kreatif |
-| Samuel Pinondang Simanjuntak | 12010223140072 | [samuelwork3333-cpu](https://github.com/samuelwork3333-cpu) | Sampel & `kamus-data.md`, pemeriksaan skill (`SKILL-TERPASANG.md`) |
+| Abrar Mohammad Fathur | 12010223140022 | [abrarmf](https://github.com/abrarmf) | Ketua; pemilik repo; harness, sumber data, analisis & dasbor (`analisis/`, `dasbor/`) |
+| Muhammad Dezra Aria | 12010223140038 | [dezraaria11](https://github.com/dezraaria11) | Keputusan & pertanyaan, `KENAPA-KAMI.md`, riset kreatif; review isi dasbor |
+| Samuel Pinondang Simanjuntak | 12010223140072 | [samuelwork3333-cpu](https://github.com/samuelwork3333-cpu) | Data bersih & `kamus-data.md`, pemeriksaan skill (`SKILL-TERPASANG.md`); cek checksum data |
 
 Pemantau (akun diumumkan di kelas): _(isi setelah undangan dikirim lewat Settings › Collaborators)_ — status undangan: sudah dikirim.
 

@@ -1,9 +1,49 @@
 # LOG-AI.md
 
 Catatan setiap pekerjaan AI yang hasilnya masuk repo. **"Dicek"** berisi apa yang diperiksa dan apa yang diperbaiki. Baris **"Dicek manusia"** wajib diisi anggota yang memeriksa; isi berkas tanpa pemeriksaan manusia belum dianggap final.
-Log pertemuan 8–10 (proyek NusaX) ada di `laporan/Laporan_P8_P9.md` dan `laporan/Laporan_P10.md`.
+Log P8–P10 (proyek NusaX) ada di riwayat git (`laporan/`, dihapus 6 Des 2026). Log TK1 tetap di bawah, bagian "Arsip TK1".
 
 ---
+
+## 6 Des 2026, Abrar — ganti proyek ke kemiskinan Jawa Tengah (harness: Claude Code)
+Perintah: "Buat website seperti contoh HTML ini dengan data yang valid dan bisa dianalisis (deskriptif, diagnostik, prediktif, preskriptif) tentang kemiskinan atau anak tidak sekolah di Jawa Tengah. Beri penjelasan analisis di setiap halaman, sertakan file data dan link sumber, buat nama dan tampilan yang tidak meniru contoh, pakai 21st.dev dan ui-ux-pro-max, beri kredit anggota di footer. Rapikan GitHub dan perbarui setiap folder."
+Hasil   : AI memilih **kemiskinan** karena BPS Jateng punya tabel kab/kota yang konsisten 2010–2026. Nama: **Lentera Jateng**.
+Dicek   : Proyek TK1 (harga bumbu) dan P8–P10 tidak hilang: ada di riwayat git dan, setelah Release, di tag `tugas-1`.
+Dicek manusia: _(isi — kelompok setuju ganti topik?)_
+
+## 6 Des 2026, Abrar — pengambilan data BPS (`data/bersih/`)
+Perintah: "Ambil tabel kemiskinan kab/kota, TPT, dan RLS dari situs BPS Jateng untuk semua tahun yang tersedia, simpan sebagai CSV, lalu cocokkan dengan sumber."
+Hasil   : kemiskinan 612 baris (2010–2026), TPT 540 baris (2010–2025 tanpa 2016), RLS 252 baris (2020–2026). Tabel dibaca lewat panel browser, satu tahun per permintaan.
+Dicek   : Checksum per tahun (jumlah tiap kolom) dari tabel di browser vs CSV di repo: **0 selisih** untuk 17 + 15 + 7 tahun. P0 provinsi 2020/2021/2022/2023/2026 = 11,41/11,79/10,93/10,77/9,21, sama dengan judul rilis BPS dan Pemprov. Masalah yang ditemukan: putaran pertama TPT 2010 & 2012 dan RLS 2020 & 2022 terbaca kosong karena tabel belum selesai dimuat → diambil ulang dan dicek ulang.
+Dicek manusia: _(isi — Samuel: buka tabel BPS, pilih 3 wilayah × 2 tahun acak, cocokkan dengan CSV)_
+
+## 6 Des 2026, Abrar — peta (`data/peta/jateng_kabkota.geojson`)
+Perintah: "Cari batas kab/kota Jawa Tengah yang bisa dipakai, beri kode BPS."
+Hasil   : 35 poligon dari GADM via `rifani/geojson-political-indonesia`; nama GADM dipetakan ke nama BPS (mis. `Salatiga` Kotamadya → `Kota Salatiga`), 35 kode unik.
+Dicek   : Lisensi GADM = akademik/non-komersial, dicatat di README dan dasbor. Kepulauan Karimunjawa tidak digambar agar peta tidak mengecil (dicatat di bawah peta).
+Dicek manusia: _(isi)_
+
+## 6 Des 2026, Abrar — analisis 4 lapis (`analisis/bangun_data.py`)
+Perintah: "Hitung deskriptif, diagnostik (korelasi, regresi, guncangan pandemi, persistensi), prediktif dengan backtest vs naif, dan bahan indeks prioritas."
+Hasil   : r(P0, RLS) = −0,68; r(P0, TPT) = 0,16 (p = 0,36); regresi P0 ~ RLS + TPT R² = 0,46; ρ peringkat 2010–2026 = 0,94. Backtest 350 tebakan: naif MAE 0,571, drift teredam 0,553 (terpilih, 3,2% lebih baik), drift 5 th 0,572, log-linear 0,620. Perkiraan P0 provinsi 2027 = 8,95% (7,84–9,74).
+Dicek   : Perkiraan provinsi dihitung ulang dengan tangan: 9,21 + 0,5 × rata-rata(−0,30; −0,99; −0,27) = 8,95 ✓. Teks awal di dasbor menyebut "lonjakan 2020" pada grafik galat per tahun, padahal lonjakan terbesar di **2018** (MAE ±1,5) → **diperbaiki**. Klaim "kenaikan pengangguran paling tajam di kota" dicek: rata-rata ΔTPT kota 2,95 vs kabupaten 1,81 poin → teks diganti dengan angka itu. Keterbatasan dicatat: memilih model dari backtest yang sama sedikit menguntungkan model terpilih.
+Dicek manusia: _(isi — Abrar/Dezra: jalankan `python3 analisis/bangun_data.py`, cocokkan angka cetakan dengan dasbor)_
+
+## 6 Des 2026, Abrar — dasbor (`dasbor/`)
+Perintah: "Rancang dasbor dengan ui-ux-pro-max dan referensi 21st.dev; nama dan tampilan tidak meniru contoh."
+Hasil   : `templat.html` (sidebar navigasi, 6 halaman: Ringkasan & peta, Deskriptif, Diagnostik, Prediktif, Preskriptif, Data & sumber), `index.html` 247 KB dengan data tertanam; diterbitkan juga sebagai artifact Claude.
+Dicek   : Dirender di Chrome tanpa layar pada 1366 px dan 390 px, semua halaman, tanpa error JavaScript. Ditemukan dan diperbaiki: tata letak desktop rusak (elemen latar menu masuk grid), sparkline garis kemiskinan meluber, teks grafik terlalu kecil di kartu sempit (lebar grafik kini mengikuti wadah), label sumbu Y "1, 1, 1" di grafik guncangan pandemi. Unduhan CSV memakai kapabilitas `downloads` di artifact, dengan cadangan Blob saat berkas dibuka langsung. Kredit footer persis sesuai permintaan.
+Dicek manusia: _(isi — Dezra & Samuel: buka `dasbor/index.html` di laptop dan HP, coba slider, pilih wilayah, unduh 1 CSV)_
+
+## 6 Des 2026, Abrar — dokumen proyek
+Perintah: "Perbarui setiap folder sesuai proyek ini."
+Hasil   : README (Papan Status baru), AGENTS.md (tujuan + aturan 6–9 baru), KENAPA-KAMI v2, 01-riset (keputusan, sumber data, riset kreatif, bukti baru), kamus-data, HARNESS & SKILL-TERPASANG (tambahan), anggota (peran). Dihapus: `laporan/`, `notebook/`, `sql/`, data NusaX, sampel PIHPS, tangkapan layar TK1.
+Dicek   : Semua angka di dokumen disalin dari keluaran `bangun_data.py`. Sumber yang belum dibuka (dasbor pemerintah lain) ditulis "perlu dicek", tidak dikutip.
+Dicek manusia: _(isi)_
+
+---
+
+# Arsip TK1 (proyek harga bumbu, 26 Nov 2026)
 
 ## 26 Nov 2026, Abrar (harness: Claude Code)
 Perintah: "Baca instruksi Tugas Kecil 1 di slide atlas.stdsquare.com/tambahan/lab-sains-data/tk1, lalu kerjakan semua yang diminta. Dataset boleh di luar Semarang, lebih baik tetap di Indonesia."

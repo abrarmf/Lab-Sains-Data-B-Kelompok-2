@@ -45,3 +45,14 @@ Dicek    : _(nama anggota)_ membuka lembar dan menghitung baris & kolom → _(sa
 Bukti    : 00-admin/bukti/sambungan-sheets.png  ← tangkapan layar diambil anggota setelah membuka lembar
 ```
 Alur cadangan bila konektor tidak tersedia: unduh lembar sebagai CSV → simpan di `data/sampel/` → AI membaca dari sana.
+
+## Pembaruan 6 Des 2026 — proyek Lentera Jateng
+Harness yang sama (Claude Code di aplikasi Claude, akun Abrar) dipakai untuk proyek kemiskinan Jawa Tengah. Alat tambahan di sesi ini:
+
+| Alat | Untuk apa | Catatan |
+|---|---|---|
+| Panel browser bawaan aplikasi Claude | Membuka tabel dinamis BPS Jateng dan membaca isinya (17 tahun kemiskinan, 15 tahun TPT, 7 tahun RLS) | Satu tahun per permintaan, tidak massal. Endpoint JSON BPS butuh WebAPI key, jadi tidak dipakai |
+| Skill `ui-ux-pro-max` | Sistem desain dasbor (gaya Data-Dense Dashboard, Fira Sans/Fira Code, aturan aksesibilitas) | Lihat `SKILL-TERPASANG.md` |
+| Konektor MCP 21st.dev | Referensi komponen UI; 1 komponen (Stat Card, chatcn) diambil kodenya lalu ditulis ulang tanpa React | Lihat `SKILL-TERPASANG.md` |
+| Skill `dataviz` (bawaan) | Validasi palet warna peta: `validate_palette.js --ordinal` → lulus (satu hue, terang→gelap, kontras ujung terang 2,09:1) | Bawaan harness, tidak di-commit |
+| Artifact Claude | Menerbitkan `dasbor/index.html` sebagai halaman privat milik Abrar | Berbagi tautan diatur pemilik di claude.ai |

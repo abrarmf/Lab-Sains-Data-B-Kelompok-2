@@ -1,32 +1,43 @@
-# kamus-data.md
+# Kamus data
 
-Penanggung jawab: Samuel Pinondang Simanjuntak · versi TK1, 26 Nov 2026
+Penanggung jawab: Samuel Pinondang Simanjuntak · draf AI 6 Des 2026. Semua berkas CSV memakai koma sebagai pemisah dan **titik** sebagai desimal (di situs BPS, desimal memakai koma).
 
-## `data/sampel/pihps_semarang_sampel.csv` (100 baris)
-Sumber: PIHPS Nasional – Bank Indonesia, Tabel Harga Berdasarkan Daerah (Jawa Tengah › Kota Semarang › Pasar Tradisional › Laporan Harian), diambil 26 Nov 2026.
-Isi: 5 komoditas × 20 hari kerja terakhir (30 Okt – 26 Nov 2026). Satu baris = harga rata-rata satu komoditas pada satu hari di pasar tradisional Kota Semarang.
+## `data/bersih/kemiskinan_kabkota_2010_2026.csv` (612 baris)
+Sumber: BPS Jateng, *Kemiskinan Menurut Kabupaten/Kota di Provinsi Jawa Tengah*. Contoh sampel: `data/sampel/kemiskinan_2026.csv` (36 baris tahun 2026).
 
-| kolom | tipe | arti | contoh |
+| Kolom | Tipe | Arti | Contoh |
 |---|---|---|---|
-| `tanggal` | tanggal (YYYY-MM-DD) | hari pencatatan harga; PIHPS mencacah Senin–Jumat (FAQ PIHPS), jadi Sabtu/Minggu tidak ada | 2026-11-26 |
-| `provinsi` | teks | provinsi lokasi pasar | Jawa Tengah |
-| `kab_kota` | teks | kota lokasi pasar (PIHPS memakai 2 pasar sampel per kota) | Kota Semarang |
-| `jenis_pasar` | teks | jenis pasar yang disurvei | Pasar Tradisional |
-| `komoditas` | teks | nama komoditas persis seperti di PIHPS (spasi di akhir "Cabai Merah Keriting " sudah dibuang) | Cabai Rawit Merah |
-| `satuan` | teks | satuan harga | kg |
-| `harga_rp` | bilangan bulat (rupiah) | **harga eceran per kg** dalam rupiah; di PIHPS ditulis dengan koma ribuan ("61,250") dan sudah diubah menjadi angka biasa | 61250 |
+| `tahun` | bilangan bulat | Tahun data (kondisi Maret) | `2026` |
+| `kode` | teks 4 digit | Kode wilayah BPS. `3300` = provinsi, `33xx` = kabupaten, `337x` = kota | `3329` |
+| `wilayah` | teks | Nama wilayah sesuai tabel BPS | `Kabupaten Brebes` |
+| `garis_kemiskinan` | desimal | Garis kemiskinan, rupiah per kapita per bulan | `630870.00` |
+| `jumlah_miskin_ribu` | desimal | Jumlah penduduk miskin, ribu jiwa | `252.88` |
+| `p0` | desimal | Persentase penduduk miskin (P0), % | `13.89` |
 
-Nilai `komoditas` di sampel: `Beras Kualitas Medium I` (pembanding), `Bawang Merah Ukuran Sedang`, `Bawang Putih Ukuran Sedang`, `Cabai Merah Keriting`, `Cabai Rawit Merah`.
+## `data/bersih/tpt_kabkota.csv` (540 baris)
+Sumber: BPS Jateng, *Tingkat Pengangguran Terbuka (TPT) Menurut Kabupaten/Kota*. Tahun 2016 tidak ada di tabel sumber.
 
-**Kolom dibuang:** tidak ada kolom data pribadi di sumber ini. Kolom `no` dan `level` dari tabel PIHPS (penomoran dan tingkat kategori) tidak disimpan. Baris kategori induk (mis. "Cabai Merah", `level` = 1) juga dibuang; yang disimpan hanya sub-komoditas (`level` = 2) supaya satu baris = satu komoditas.
+| Kolom | Tipe | Arti | Contoh |
+|---|---|---|---|
+| `tahun` | bilangan bulat | Tahun (Sakernas Agustus) | `2025` |
+| `kode` | teks | Kode wilayah BPS | `3329` |
+| `tpt` | desimal | Tingkat pengangguran terbuka, % angkatan kerja | `8.07` |
 
-**Pengecekan kamus terhadap CSV** (dikerjakan 26 Nov 2026):
-- 100 baris; 20 tanggal unik × 5 komoditas.
-- Jumlah seluruh `harga_rp` = 4.110.750, sama dengan hasil hitungan langsung dari data PIHPS di browser.
-- Tidak ada nilai kosong.
+## `data/bersih/rls_kabkota.csv` (252 baris)
+Sumber: BPS Jateng, *[IPM] Rata-rata Lama Sekolah Menurut Kabupaten/Kota*. Tabel sumber hanya menyediakan 2020–2026.
 
-## `00-admin/bukti/uji-skill-xlsx/*.xlsx`
-Berkas hasil uji skill `xlsx` (lihat `SKILL-TERPASANG.md`), bukan data proyek. Sheet `sampel` berisi salinan CSV di atas; sheet `ringkasan` berisi rata-rata, minimum, dan maksimum per komoditas.
+| Kolom | Tipe | Arti | Contoh |
+|---|---|---|---|
+| `tahun` | bilangan bulat | Tahun | `2026` |
+| `kode` | teks | Kode wilayah BPS | `3329` |
+| `rls` | desimal | Rata-rata lama sekolah penduduk usia ≥ 25 tahun, tahun | `6.62` |
 
-## Data lama (P8–P10)
-Kamus tabel NusaX-senti dari pertemuan 8–10 ada di `data/kamus_data.md`.
+## `data/peta/jateng_kabkota.geojson` (35 fitur)
+| Properti | Arti |
+|---|---|
+| `kode` | Kode wilayah BPS (dipakai untuk menggabungkan dengan CSV) |
+| `wilayah` | Nama wilayah versi BPS |
+| `nama_gadm`, `hasc` | Nama dan kode asli di GADM |
+
+## `dasbor/data.json`
+Keluaran `analisis/bangun_data.py`: seri per wilayah, ringkasan deskriptif, korelasi dan regresi (diagnostik), hasil backtest dan perkiraan (prediktif), serta bahan indeks prioritas (preskriptif). Jangan diedit tangan.
