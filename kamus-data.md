@@ -1,6 +1,6 @@
 # Kamus data
 
-Penanggung jawab: Samuel Pinondang Simanjuntak · draf AI 6 Des 2026. Semua berkas CSV memakai koma sebagai pemisah dan **titik** sebagai desimal (di situs BPS, desimal memakai koma).
+Penanggung jawab: Samuel Pinondang Simanjuntak · 6 Des 2026. Semua berkas CSV memakai koma sebagai pemisah dan **titik** sebagai desimal (di situs BPS, desimal memakai koma).
 
 ## `data/bersih/kemiskinan_kabkota_2010_2026.csv` (612 baris)
 Sumber: BPS Jateng, *Kemiskinan Menurut Kabupaten/Kota di Provinsi Jawa Tengah*. Contoh sampel: `data/sampel/kemiskinan_2026.csv` (36 baris tahun 2026).

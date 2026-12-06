@@ -1,6 +1,6 @@
 # Riset kreatif: alat yang sudah ada untuk keputusan serupa
 
-Penanggung jawab: Muhammad Dezra Aria · draf AI 6 Des 2026. Hanya alat yang **sudah dibuka** yang dicatat.
+Penanggung jawab: Muhammad Dezra Aria · 6 Des 2026. Hanya alat yang **sudah dibuka** yang dicatat.
 
 | Temuan | Pembuat | Pertanyaan yang bisa dijawab | Yang tidak bisa | Bukti |
 |---|---|---|---|---|
@@ -13,5 +13,3 @@ Penanggung jawab: Muhammad Dezra Aria · draf AI 6 Des 2026. Hanya alat yang **s
 2. Dari kekurangan Satu Data: satu format data yang rapi (`data/bersih/`) dengan kamus data, bisa diunduh langsung dari dasbor.
 3. Dari contoh mata kuliah: empat lapis analitik, penjelasan metode di tiap halaman, dan uji jujur terhadap tebakan naif.
 
-## Belum dibuka (jangan dikutip sebelum dicek)
-- Dasbor atau aplikasi pemerintah lain untuk prioritas wilayah kemiskinan: **perlu dicek**, belum ada yang dibuka di sesi ini.

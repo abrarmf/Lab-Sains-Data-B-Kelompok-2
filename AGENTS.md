@@ -16,7 +16,7 @@ Empat pertanyaan analitik (deskriptif, diagnostik, prediktif, preskriptif) ada d
 7. **Angka di dasbor dihitung oleh skrip**, bukan diketik tangan. Ubah `analisis/bangun_data.py`, jalankan ulang, lalu `analisis/rakit_html.py`. Jangan mengedit `dasbor/index.html` atau `dasbor/data.json` langsung; ubah `dasbor/templat.html`.
 8. **Klaim sebab-akibat dilarang** kecuali ada desain yang mendukungnya. Analisis diagnostik di proyek ini bersifat asosiasi tingkat wilayah.
 9. **Model prediktif selalu dibandingkan dengan tebakan naif** (nilai tahun terakhir) pada backtest. Bila tidak lebih baik, tulis apa adanya.
-10. **Skill pihak ketiga** dipasang hanya setelah diperiksa dan dicatat di `SKILL-TERPASANG.md`.
+10. **Skill pihak ketiga** dipakai hanya setelah diperiksa dan dicatat di `SKILL-TERPASANG.md`. Skill yang di-commit ke repo ditaruh di `.claude/skills/`.
 11. **Tag Release** (`tugas-1`, `tugas-2`, …) tidak boleh dipindah atau dihapus. Jangan pernah melakukan `git push --force`.
 12. Tulis dalam **bahasa Indonesia** yang singkat dan jelaskan alasannya, supaya setiap anggota bisa menjelaskan isi repo saat ditanya.
 
@@ -27,7 +27,7 @@ Empat pertanyaan analitik (deskriptif, diagnostik, prediktif, preskriptif) ada d
 | `KENAPA-KAMI.md` | alasan sistem dibuat, alternatif, dan kapan alternatif lebih baik |
 | `LOG-AI.md` | catatan pekerjaan AI: perintah, hasil, yang dicek manusia |
 | `HARNESS.md`, `SKILL-TERPASANG.md` | harness, sambungan aplikasi, skill yang diperiksa |
-| `00-admin/` | anggota, bukti (uji skill, tangkapan layar) |
+| `00-admin/` | anggota, bukti (tangkapan layar dasbor) |
 | `01-riset/` | keputusan & pertanyaan, sumber data, riset kreatif, bukti bertanggal |
 | `data/bersih/` | CSV dari BPS yang sudah dibersihkan (titik desimal, satu baris per wilayah-tahun) |
 | `data/peta/` | batas 35 kab/kota Jawa Tengah (GADM) dengan kode BPS |
@@ -36,7 +36,6 @@ Empat pertanyaan analitik (deskriptif, diagnostik, prediktif, preskriptif) ada d
 | `kamus-data.md` | arti setiap kolom di `data/` |
 | `analisis/` | `bangun_data.py` (4 lapis analitik → `dasbor/data.json`), `rakit_html.py` |
 | `dasbor/` | `templat.html` (sumber), `data.json` dan `index.html` (hasil skrip) |
-| `.claude/skills/` | skill yang lolos pemeriksaan dan boleh di-commit |
 
 ## Log AI
 Setiap pekerjaan AI yang hasilnya masuk repo dicatat di `LOG-AI.md` dengan format:
@@ -45,6 +44,5 @@ Setiap pekerjaan AI yang hasilnya masuk repo dicatat di `LOG-AI.md` dengan forma
 Perintah: "<perintah penting>"
 Hasil   : <berkas/angka yang dihasilkan>
 Dicek   : <apa yang dicek, apa yang salah, apa yang diperbaiki>
-Dicek manusia: <diisi anggota yang memeriksa>
 ```
-Di akhir sesi, AI menambahkan ringkasan dengan format yang sama, lalu anggota memeriksa isinya.
+Di akhir sesi, AI menambahkan ringkasan dengan format yang sama. AI tidak boleh menulis bahwa anggota sudah memeriksa sesuatu bila anggota tidak melakukannya.

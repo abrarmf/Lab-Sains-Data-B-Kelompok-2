@@ -1,6 +1,6 @@
 # Keputusan dan pertanyaan analitik
 
-Penanggung jawab: Muhammad Dezra Aria · draf AI 6 Des 2026 (lihat `LOG-AI.md`)
+Penanggung jawab: Muhammad Dezra Aria · 6 Des 2026 (proses pembuatan di `LOG-AI.md`)
 
 ## Keputusan
 **Siapa:** tim perencana penanggulangan kemiskinan di tingkat provinsi Jawa Tengah (perencana pembangunan atau dinas sosial).
@@ -21,4 +21,4 @@ Dasbor ini **membantu diskusi**, bukan menggantikan keputusan. Efektivitas progr
 ## Batasan yang disepakati
 - P0 kabupaten/kota berasal dari survei sampel (Susenas Maret); selisih di bawah ±0,5 poin bisa masih dalam galat sampel.
 - Analisis diagnostik = asosiasi antarwilayah, bukan sebab-akibat, dan tidak otomatis berlaku untuk rumah tangga.
-- Bobot preskriptif adalah pilihan nilai, bukan hasil hitungan. Dasbor menampilkan bobot awal 30/25/15/10/10/10 sebagai contoh dan wajib dibahas kelompok.
+- Bobot preskriptif adalah pilihan nilai, bukan hasil hitungan. Bobot awal 30/25/15/10/10/10 dipakai kelompok sebagai titik awal: tingkat dan jumlah kemiskinan diberi bobot terbesar karena itu ukuran utama masalahnya. Pengguna bisa mengubahnya lewat slider.
