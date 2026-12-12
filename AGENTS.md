@@ -47,6 +47,7 @@ Empat pertanyaan analitik (deskriptif, diagnostik, prediktif, preskriptif) ada d
 | `jalankan_semua.py` | satu perintah untuk seluruh alur |
 | `analisis/` | `bangun_data.py` (query `lentera.duckdb` → `dasbor/data.json`), `rakit_html.py` |
 | `dasbor/` | `templat.html` (sumber), `data.json` dan `index.html` (hasil skrip) |
+| `dokumen/` | `buat_dokumen.py` (memo dari database, dicocokkan dengan `dasbor/data.json`, cetak PDF), `memo-keputusan`, `laporan`, `slide` (.html + .pdf) |
 
 ## Log AI
 Setiap pekerjaan AI yang hasilnya masuk repo dicatat di `LOG-AI.md` dengan format:

@@ -28,6 +28,7 @@ Urutan:
             lalu data dasbor dibangun sekali lagi supaya baris log ini ikut tampil.
 
 Pilihan:  --tanpa-unduh  tidak mengambil dari BPS (hanya data/masuk/), untuk uji tanpa internet.
+          --md           hanya menulis ulang log/pembaruan.md dari log/pembaruan.csv (setelah kolom tindakan diisi).
 """
 import json
 import os
@@ -216,6 +217,15 @@ def tulis_log(baris):
     df = pd.read_csv(f, dtype=str, keep_default_na=False) if f.exists() else pd.DataFrame(columns=KOLOM_LOG)
     df = pd.concat([df, pd.DataFrame([baris])[KOLOM_LOG]], ignore_index=True)
     df.to_csv(f, index=False, lineterminator="\n")
+    tulis_md(df)
+    (LOG / "status-terakhir.txt").write_text(baris["status"] + "\n", encoding="utf-8")
+
+
+def tulis_md(df=None):
+    """log/pembaruan.md dari log/pembaruan.csv. Jalankan ulang (python etl/perbarui.py --md) setelah
+    penanggung jawab data mengisi kolom tindakan di CSV."""
+    if df is None:
+        df = pd.read_csv(LOG / "pembaruan.csv", dtype=str, keep_default_na=False)
     L = ["# Log pembaruan data", "",
          "Dibuat otomatis oleh `etl/perbarui.py` dari `log/pembaruan.csv` (satu baris per pembaruan).",
          "Jadwal: GitHub Actions tiap Senin 06.00 WIB (`.github/workflows/perbarui.yml`), atau dijalankan manual.",
@@ -227,7 +237,6 @@ def tulis_log(baris):
     for _, r in df.iterrows():
         L.append("| " + " | ".join(str(r[c]).replace("|", "/") or "–" for c in KOLOM_LOG) + " |")
     (LOG / "pembaruan.md").write_text("\n".join(L) + "\n", encoding="utf-8")
-    (LOG / "status-terakhir.txt").write_text(baris["status"] + "\n", encoding="utf-8")
 
 
 def mae_terbaru():
@@ -252,6 +261,9 @@ def pemicu():
 
 # ------------------------------------------------------------------ utama
 def main(argv):
+    if "--md" in argv:              # hanya tulis ulang log/pembaruan.md dari CSV
+        tulis_md()
+        return
     unduh = "--tanpa-unduh" not in argv
     waktu = datetime.now(WIB).strftime("%Y-%m-%d %H.%M")
     sumber, masalah, berkas_masuk, sumber_gagal = [], [], [], []
