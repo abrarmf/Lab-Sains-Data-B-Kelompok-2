@@ -14,9 +14,9 @@ Empat pertanyaan analitik (deskriptif, diagnostik, prediktif, preskriptif) ada d
 5. **Data mitra atau instansi** yang tidak publik tidak ditempel ke layanan AI yang memakai percakapan untuk melatih model; anonimkan dulu.
 6. **Database tidak di-commit**: `lentera.duckdb` selalu dibangun ulang dengan `python etl/muat.py`. Query hanya membaca; perubahan data lewat `etl/bersihkan.sql`.
 7. **Jangan mengubah isi `data/mentah/`** (tidak di-commit). Data publik BPS yang sudah dibersihkan disimpan di `data/bersih/`; setiap perubahan berkas di sana wajib dicek ulang dengan checksum per tahun terhadap tabel BPS dan dicatat di `LOG-AI.md`.
-8. **Angka di dasbor dihitung oleh skrip**, bukan diketik tangan. Ubah `analisis/bangun_data.py`, jalankan ulang, lalu `analisis/rakit_html.py`. Jangan mengedit `dasbor/index.html` atau `dasbor/data.json` langsung; ubah `dasbor/templat.html`.
+8. **Angka di dasbor dihitung oleh skrip**, bukan diketik tangan. Ubah skrip yang bersangkutan, lalu jalankan `python jalankan_semua.py`. Jangan mengedit `dasbor/index.html` atau `dasbor/data.json` langsung; ubah `dasbor/templat.html`.
 9. **Klaim sebab-akibat dilarang** kecuali ada desain yang mendukungnya. Analisis diagnostik di proyek ini bersifat asosiasi tingkat wilayah.
-10. **Model prediktif selalu dibandingkan dengan tebakan naif** (nilai tahun terakhir) pada backtest. Bila tidak lebih baik, tulis apa adanya.
+10. **Model prediktif selalu dibandingkan dengan tebakan naif** (nilai tahun terakhir). Data dipisah menurut waktu (latih 2017–2022, uji 2023–2026); model dipilih dari data latih saja dan tidak diganti setelah melihat data uji. Bila tidak lebih baik, tulis apa adanya.
 11. **Skill pihak ketiga** dipakai hanya setelah diperiksa dan dicatat di `SKILL-TERPASANG.md`. Skill yang di-commit ke repo ditaruh di `.claude/skills/`.
 12. **Tag Release** (`tugas-1`, `tugas-2`, …) tidak boleh dipindah atau dihapus. Jangan pernah melakukan `git push --force`.
 13. Tulis dalam **bahasa Indonesia** yang singkat dan jelaskan alasannya, supaya setiap anggota bisa menjelaskan isi repo saat ditanya.
@@ -39,7 +39,10 @@ Empat pertanyaan analitik (deskriptif, diagnostik, prediktif, preskriptif) ada d
 | `etl/` | `muat.py` (bangun `lentera.duckdb` dari nol), `bersihkan.sql` |
 | `sql/` | `mutu.sql`, `deskriptif/`, `diagnostik/`, `hasil/` (CSV), `tafsiran.md`, `jalankan.py` |
 | `laporan-mutu-data.md` | temuan mutu data, jumlah baris sebelum/sesudah |
-| `analisis/` | `bangun_data.py` (4 lapis analitik → `dasbor/data.json`), `rakit_html.py` |
+| `model/` | `prediksi.py` (latih 2017–2022, uji 2023–2026, vs naif), `hasil-evaluasi.md` (hasil skrip) |
+| `preskriptif/` | `prioritas.py` (10 wilayah, arah program, uji aturan), `saran-prioritas.md` (hasil skrip) |
+| `jalankan_semua.py` | satu perintah untuk seluruh alur |
+| `analisis/` | `bangun_data.py` (query `lentera.duckdb` → `dasbor/data.json`), `rakit_html.py` |
 | `dasbor/` | `templat.html` (sumber), `data.json` dan `index.html` (hasil skrip) |
 
 ## Log AI

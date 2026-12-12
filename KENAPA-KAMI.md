@@ -1,6 +1,6 @@
 # KENAPA KAMI — Lentera Jateng
 
-Penanggung jawab: Muhammad Dezra Aria · v1 (TK1) dan v2 (TK2) 12 Des 2026 · direview: Abrar, Dezra, Samuel
+Penanggung jawab: Muhammad Dezra Aria · v1 (TK1), v2 (TK2), v3 (TK3) 12 Des 2026 · direview: Abrar, Dezra, Samuel
 Versi proyek lama (harga bumbu) ada di cabang `arsip-tk1`.
 
 **Pertanyaan v1:** mengapa perlu sistem database kelompok, padahal tabel BPS, spreadsheet, dan portal data pemerintah sudah ada?
@@ -36,3 +36,11 @@ Satu database yang menggabungkan 17 tahun kemiskinan + pengangguran (TPT) + lama
 - **Bukti untuk arah program:** P0 2025 turun bertahap dari 10,59% (RLS rendah) ke 7,07% (RLS tinggi) (`G1`), sedangkan beda kelompok TPT hanya 0,22 poin (`G2`). Tidak satu pun alternatif di atas menggabungkan tabel kemiskinan dengan tabel RLS dan TPT.
 - **Biaya dicek ulang 12 Des 2026:** tabel BPS dan Satu Data tetap gratis; Google Workspace tetap mulai US$2,50/pengguna/bulan (komitmen tahunan).
 - **Kapan alternatif lebih baik (diperbarui):** bila perencana hanya butuh **urutan P0 satu tahun**, tabel BPS sudah cukup, karena 10 teratas P0 2026 (`D2`) bisa dibaca langsung di sana. Database kami baru berguna bila keputusan juga memperhitungkan jumlah penduduk miskin, tren, dan faktor pendamping.
+
+## Perubahan v3 (TK3)
+- **Bukti baru dari preskriptif:** aturan prioritas kami, diuji pada tahun asal 2022–2025, menjangkau rata-rata **46,4%** penduduk miskin tahun berikutnya, dibanding **43,4%** bila perencana hanya memilih 10 P0 tertinggi seperti yang bisa dibaca dari tabel BPS (`preskriptif/saran-prioritas.md`). Tidak satu pun alternatif memberi urutan prioritas, arah program, atau pembagian pagu.
+- **Kapan alternatif lebih baik (diperbarui dari evaluasi model):**
+  - Untuk **perkiraan P0 tahun depan**, sistem kami tidak lebih baik daripada membaca angka tahun ini di tabel BPS: pada data latih 2017–2022 tidak ada model yang mengalahkan tebakan naif, sehingga perkiraan resmi 2027 = angka 2026 (`model/hasil-evaluasi.md`).
+  - Bila tujuan rapat adalah **wilayah dengan tingkat kemiskinan tertinggi**, tabel BPS (urutan P0) sudah cukup: cara itu menangkap 10 dari 10 wilayah P0 tertinggi tahun berikutnya, sedangkan indeks kami rata-rata 7,25.
+  - Sistem kami lebih berguna bila rapat ingin **menjangkau paling banyak penduduk miskin** dan membutuhkan alasan arah program per wilayah.
+- **Biaya dicek ulang 12 Des 2026:** tidak berubah dari v2.

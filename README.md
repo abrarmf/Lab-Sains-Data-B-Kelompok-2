@@ -3,7 +3,7 @@
 Dasbor analitik kemiskinan 35 kabupaten/kota Jawa Tengah, 2010–2026, dari tabel resmi BPS Provinsi Jawa Tengah.
 Empat lapis analitik: **deskriptif** (apa yang terjadi), **diagnostik** (mengapa), **prediktif** (P0 Maret 2027), dan **preskriptif** (wilayah mana yang didahulukan).
 
-**Buka dasbor:** [`dasbor/index.html`](dasbor/index.html). Unduh lalu buka di browser; satu berkas, data sudah tertanam.
+**Buka dasbor:** [`dasbor/index.html`](dasbor/index.html). Unduh lalu buka di browser; satu berkas, data dari database sudah tertanam. Untuk membangun ulang semuanya dari CSV: `pip install -r requirements.txt` lalu `python jalankan_semua.py`.
 
 ## Papan Status
 
@@ -24,6 +24,10 @@ Tautan mengarah ke **versi tag** Release (`tugas-1`, `tugas-2`, `tugas-3`). Semu
 | TK2 | [sql/deskriptif/](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/tree/tugas-2/sql/deskriptif) D1–D5 + [sql/hasil/](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/tree/tugas-2/sql/hasil) | Abrar | Selesai, direview |
 | TK2 | [sql/diagnostik/](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/tree/tugas-2/sql/diagnostik) G1–G3 + [sql/tafsiran.md](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/blob/tugas-2/sql/tafsiran.md) | Dezra | Selesai, direview |
 | TK2 | [KENAPA-KAMI.md](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/blob/tugas-2/KENAPA-KAMI.md) v2, [LOG-AI.md](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/blob/tugas-2/LOG-AI.md) | Dezra, semua | Selesai, direview |
+| TK3 | [model/](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/tree/tugas-3/model) (`prediksi.py`, [hasil-evaluasi.md](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/blob/tugas-3/model/hasil-evaluasi.md)) | Abrar (cek ulang MAE: Samuel) | Selesai, direview |
+| TK3 | [preskriptif/](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/tree/tugas-3/preskriptif) (`prioritas.py`, [saran-prioritas.md](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/blob/tugas-3/preskriptif/saran-prioritas.md)) | Dezra | Selesai, direview |
+| TK3 | [dasbor/](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/tree/tugas-3/dasbor) membaca `lentera.duckdb` lewat `analisis/bangun_data.py`; cara menjalankan di bawah | Abrar | Selesai, direview |
+| TK3 | [KENAPA-KAMI.md](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/blob/tugas-3/KENAPA-KAMI.md) v3, [LOG-AI.md](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/blob/tugas-3/LOG-AI.md) | Dezra, semua | Selesai, direview |
 
 ## Struktur
 ```
@@ -44,7 +48,10 @@ etl/                    muat.py (bangun database dari nol), bersihkan.sql
 sql/                    mutu.sql, deskriptif/ D1–D5, diagnostik/ G1–G3, hasil/ (CSV), tafsiran.md, jalankan.py
 laporan-mutu-data.md    temuan mutu data, jumlah baris sebelum/sesudah
 requirements.txt        paket Python
-analisis/               bangun_data.py (4 lapis analitik), rakit_html.py (menanam data ke dasbor)
+model/                  prediksi.py (5 model vs naif, latih/uji menurut waktu), hasil-evaluasi.md
+preskriptif/            prioritas.py (10 wilayah + arah program + uji aturan), saran-prioritas.md
+jalankan_semua.py       satu perintah: database → query → model → preskriptif → dasbor
+analisis/               bangun_data.py (query database → data.json), rakit_html.py (menanam data ke dasbor)
 dasbor/                 templat.html (sumber), data.json, index.html (hasil akhir)
 ```
 
@@ -68,17 +75,19 @@ database: lentera.duckdb
 ```
 `lentera.duckdb` tidak di-commit (ada di `.gitignore`): database selalu dibangun ulang dari CSV di `data/bersih/` (berperan sebagai `data/sumber/` di deck TK2). Skema: `skema/erd.md`. Mutu data: `laporan-mutu-data.md`. Tafsiran query: `sql/tafsiran.md`.
 
-## Mengulang analisis dasbor
+## Menjalankan seluruh sistem dan dasbor (TK3)
 ```bash
-python analisis/bangun_data.py   # baca data, tulis dasbor/data.json
-python analisis/rakit_html.py    # tanam data.json + CSV ke dasbor/index.html
+pip install -r requirements.txt
+python jalankan_semua.py
 ```
+Urutan yang dijalankan: `etl/muat.py` → `sql/jalankan.py` → `model/prediksi.py` → `preskriptif/prioritas.py` → `analisis/bangun_data.py` (query ke `lentera.duckdb` → `dasbor/data.json`) → `analisis/rakit_html.py` (→ `dasbor/index.html`). Setelah selesai, buka `dasbor/index.html` di browser (tanpa server). Setiap angka di dasbor berasal dari query ke database; uji: mengubah P0 provinsi 2026 di database menjadi 99,99 lalu membangun ulang `data.json` membuat dasbor menampilkan 99,99 (lihat `LOG-AI.md`).
 
 ## Temuan utama
-- P0 Jawa Tengah turun dari 16,11% (2010) ke 9,21% (Maret 2026); penduduk miskin berkurang 1,93 juta orang.
-- Peringkat wilayah hampir tidak berubah: korelasi peringkat P0 2010 vs 2026 ρ = 0,94. Brebes tertinggi pada 2026 (13,89%).
-- Rata-rata lama sekolah paling terkait dengan P0 antarwilayah (r = −0,68, n = 35); pengangguran terbuka tidak (r = 0,16, p = 0,36).
-- Model terbaik (drift teredam) hanya 3,2% lebih akurat daripada tebakan naif pada backtest 350 tebakan (MAE 0,553 vs 0,571 poin).
+- P0 Jawa Tengah turun dari 16,11% (2010) ke 9,21% (Maret 2026); penduduk miskin berkurang 1,93 juta orang (`sql/hasil/D1`).
+- Hampir separuh penduduk miskin (47,9%) tinggal di 10 kabupaten; peringkat wilayah hampir tidak berubah (ρ 2010 vs 2026 = 0,94; daftar 10 P0 tertinggi sama persis 2022–2026).
+- Lama sekolah paling terkait dengan P0 antarwilayah (rata-rata P0 10,59% pada RLS rendah vs 7,07% pada RLS tinggi); pengangguran terbuka hampir tidak (`sql/hasil/G1`, `G2`).
+- Prediktif: pada data latih 2017–2022 tidak ada model yang mengalahkan tebakan naif, jadi perkiraan resmi 2027 = angka 2026. Di data uji 2023–2026 drift teredam lebih baik (MAE 0,318 vs 0,409) dan ditampilkan sebagai skenario tren (`model/hasil-evaluasi.md`).
+- Preskriptif: indeks prioritas menjangkau 46,4% penduduk miskin tahun berikutnya vs 43,4% bila hanya memilih 10 P0 tertinggi (uji 2022–2025, `preskriptif/saran-prioritas.md`).
 
 ## Anggota
 Abrar Mohammad Fathur (12010223140022) · Muhammad Dezra Aria (12010223140038) · Samuel Pinondang Simanjuntak (12010223140072). Rincian peran di `00-admin/anggota.md`.

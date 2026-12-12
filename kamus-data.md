@@ -51,6 +51,13 @@ Dibangun oleh `etl/muat.py`; skema di `skema/skema.sql` dan `skema/erd.md`.
 | `rls` | 252 | `(tahun, kode)` | `rls` |
 | `stg_*` | 612/540/252 | – | salinan CSV apa adanya (semua teks), untuk pemeriksaan mutu |
 | `v_kabkota` (view) | 595 | – | `kemiskinan` + `nama`, `jenis`, tanpa baris provinsi |
+| `model_galat` | 1.750 | – | dari `model/prediksi.py`: `kode`, `tahun` (target), `bagian` (`latih`/`uji`), `model`, `prediksi`, `aktual`, `galat` (= prediksi − aktual, poin) |
+| `model_ringkas` | 5 | `model` | `mae_latih`, `mae_uji`, `label`, `terpilih` |
+| `model_per_wilayah` | 35 | `kode` | MAE data uji tiap model per wilayah (`mae_naif`, `mae_drift5`, `mae_redam`, `mae_loglin`, `mae_regresi`) |
+| `model_meta` | 1 | – | model terpilih, batas latih/uji, q10/q90 galat latih, cakupan rentang di data uji, koefisien regresi |
+| `prediksi` | 36 | `kode` | `p0_pred` (resmi), `lo`/`hi` (rentang 80%), `naif`, `skenario_tren` (drift teredam) untuk tahun berikutnya |
+| `saran_prioritas` | 35 | `kode` | dari `preskriptif/prioritas.py`: enam indikator, `skor`, `label` (arah program), `pangsa_pagu_persen`, `peringkat`, `didahulukan` |
+| `uji_preskriptif` | 8 | – | tahun asal 2022–2025 × 2 aturan: `cakupan_penduduk_miskin_persen`, `tertangkap_10_p0_tertinggi` |
 
 ## `dasbor/data.json`
-Keluaran `analisis/bangun_data.py`: seri per wilayah, ringkasan deskriptif, korelasi dan regresi (diagnostik), hasil backtest dan perkiraan (prediktif), serta bahan indeks prioritas (preskriptif). Jangan diedit tangan.
+Keluaran `analisis/bangun_data.py`, seluruhnya dari query ke `lentera.duckdb`: seri per wilayah, ringkasan deskriptif, korelasi dan regresi (diagnostik), hasil backtest dan perkiraan (prediktif), serta bahan indeks prioritas (preskriptif). Jangan diedit tangan.
