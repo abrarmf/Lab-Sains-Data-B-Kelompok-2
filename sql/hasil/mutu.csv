@@ -14,7 +14,7 @@ rls,5. desimal koma,0
 tpt,5. desimal koma,0
 rls,6. kode tanpa pasangan di tabel kemiskinan,0
 tpt,6. kode tanpa pasangan di tabel kemiskinan,0
-rls,7. pasangan wilayah-tahun tidak tersedia (dari 612),360
-tpt,7. pasangan wilayah-tahun tidak tersedia (dari 612),72
+rls,7. pasangan wilayah-tahun tidak tersedia (36 wilayah × tahun kemiskinan),360
+tpt,7. pasangan wilayah-tahun tidak tersedia (36 wilayah × tahun kemiskinan),72
 kemiskinan,"8. tahun dengan selisih provinsi vs jumlah kab/kota > 0,15 ribu",4
 kemiskinan,9. lonjakan P0 > 3 poin dalam setahun,2

@@ -69,3 +69,13 @@ Dicek   :
 - Tidak ada kunci atau sandi di kode dasbor; dasbor tidak memuat data pribadi (hanya agregat wilayah).
 Direview: Abrar, Dezra, Samuel
 
+
+## 12 Des 2026, Abrar — Tugas Besar m1: pembaruan data terjadwal dan cek mutu otomatis (harness: Claude Code)
+Perintah: "Buat etl/perbarui.py yang mengambil data baru, memuat, mengecek mutu, mengevaluasi ulang, dan menulis satu baris log; jadwalkan dengan GitHub Actions tiap Senin 06.00 WIB; hentikan pemuatan bila batas mutu dilanggar."
+Hasil   : `etl/perbarui.py`, `.github/workflows/perbarui.yml`, `log/pembaruan.md` + `log/pembaruan.csv`, `data/masuk/README.md`, batas mutu dan alasannya di README. `sql/mutu.sql` tidak lagi memakai tahun 2026 yang diketik tetap (pemeriksaan rentang tahun dan pasangan hilang mengikuti tahun di data), supaya tahun 2027 tidak dianggap janggal. `etl/muat.py` bisa membangun database percobaan dari CSV lain.
+Dicek   :
+- **Sumber tanpa kunci:** halaman tabel BPS (kemiskinan, TPT, RLS) memuat angka tahun terbaru di HTML. Pembacaan otomatis menghasilkan 180 nilai (kemiskinan 2026 × 3 kolom, TPT 2025, RLS 2026) yang **sama persis** dengan `data/bersih/` (0 baris baru, 0 nilai berubah).
+- **Uji jalur muat:** di salinan repo terpisah, 36 baris TPT 2025 dihapus dari `data/bersih/`, lalu `perbarui.py` dijalankan → "36 baris baru (tahun baru: tpt 2025)"; isi berkas hasilnya identik dengan berkas asli.
+- **Uji peringatan:** CSV berisi 8 baris TPT 2025 yang digandakan ditaruh di `data/masuk/` → PERINGATAN "8 baris ganda", data tidak dimuat (baris ke-2 log). Versi pertama menghitung 16 karena baris BPS yang sama ikut terhitung ganda; diperbaiki dengan membandingkan tiap kiriman secara berurutan.
+- Dua kali berturut-turut berhasil setelah berkas uji dihapus (baris 3–4 log). Workflow tidak memakai secret karena tidak ada kunci.
+Direview: Abrar, Dezra, Samuel

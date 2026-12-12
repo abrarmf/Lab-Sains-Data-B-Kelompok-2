@@ -1,0 +1,44 @@
+# Pembaruan data terjadwal Lentera Jateng (Tugas Besar, butir 1).
+# Kapan : tiap Senin 06.00 WIB (= Minggu 23.00 UTC), atau tombol "Run workflow" di tab Actions.
+# Di mana: komputer GitHub (ubuntu-latest), dari repo kosong, jadi sekaligus menguji "jalan dari nol".
+# Apa   : etl/perbarui.py — ambil tabel BPS + data/masuk/, cek mutu, muat, bangun ulang, evaluasi ulang, log.
+# Simpan: log, data, hasil model, dan dasbor di-commit kembali ke main oleh github-actions[bot].
+# Kunci : tidak ada. Halaman tabel BPS dibaca tanpa kunci API, jadi tidak ada secret di berkas ini.
+name: perbarui-data
+
+on:
+  schedule:
+    - cron: "0 23 * * 0"   # Minggu 23.00 UTC = Senin 06.00 WIB
+  workflow_dispatch:       # tombol jalankan manual
+
+permissions:
+  contents: write
+
+concurrency:
+  group: perbarui-data
+  cancel-in-progress: false
+
+jobs:
+  perbarui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Pembaruan (ambil, cek mutu, muat, bangun ulang, log)
+        run: python etl/perbarui.py
+      - name: Simpan log dan hasil ke repo
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add log/ data/ model/ sql/hasil/ preskriptif/ dasbor/
+          git commit -m "Pembaruan data otomatis $(TZ=Asia/Jakarta date '+%Y-%m-%d %H.%M') WIB" || echo "tidak ada perubahan"
+          git push
+      - name: Tandai gagal bila ada PERINGATAN (supaya terlihat merah di tab Actions)
+        run: |
+          cat log/status-terakhir.txt
+          if grep -q '^PERINGATAN' log/status-terakhir.txt; then exit 1; fi

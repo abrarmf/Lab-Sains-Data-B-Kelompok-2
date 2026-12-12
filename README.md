@@ -44,7 +44,10 @@ data/bersih/            3 CSV dari BPS Jateng (kemiskinan, TPT, RLS)
 data/peta/              batas 35 kab/kota (GADM, diberi kode BPS)
 data/sampel/            potongan kecil: kemiskinan 2026 (36 baris)
 skema/                  erd.md (ERD Mermaid), skema.sql (5 tabel DuckDB)
-etl/                    muat.py (bangun database dari nol), bersihkan.sql
+etl/                    muat.py (bangun database dari nol), bersihkan.sql, perbarui.py (pembaruan terjadwal)
+log/                    pembaruan.md / pembaruan.csv (satu baris per pembaruan), status-terakhir.txt
+data/masuk/             tempat anggota menaruh CSV baru (lihat README di dalamnya)
+.github/workflows/      perbarui.yml (GitHub Actions, Senin 06.00 WIB)
 sql/                    mutu.sql, deskriptif/ D1–D5, diagnostik/ G1–G3, hasil/ (CSV), tafsiran.md, jalankan.py
 laporan-mutu-data.md    temuan mutu data, jumlah baris sebelum/sesudah
 requirements.txt        paket Python
@@ -81,6 +84,25 @@ pip install -r requirements.txt
 python jalankan_semua.py
 ```
 Urutan yang dijalankan: `etl/muat.py` → `sql/jalankan.py` → `model/prediksi.py` → `preskriptif/prioritas.py` → `analisis/bangun_data.py` (query ke `lentera.duckdb` → `dasbor/data.json`) → `analisis/rakit_html.py` (→ `dasbor/index.html`). Setelah selesai, buka `dasbor/index.html` di browser (tanpa server). Setiap angka di dasbor berasal dari query ke database; uji: mengubah P0 provinsi 2026 di database menjadi 99,99 lalu membangun ulang `data.json` membuat dasbor menampilkan 99,99 (lihat `LOG-AI.md`).
+
+## Pembaruan data terjadwal (Tugas Besar)
+`etl/perbarui.py` dijalankan GitHub Actions tiap **Senin 06.00 WIB** (`.github/workflows/perbarui.yml`, jadwal `0 23 * * 0` UTC) dan bisa dijalankan manual dari tab Actions (**Run workflow**) atau dengan `python etl/perbarui.py`.
+
+1. **Ambil:** tabel kemiskinan, TPT, dan RLS dibaca langsung dari halaman tabel BPS Jateng (angka tahun terbaru tertanam di HTML halaman; **tidak perlu kunci API**, jadi tidak ada secret). Ditambah CSV yang ditaruh anggota di [`data/masuk/`](data/masuk/README.md).
+2. **Banding** dengan `data/bersih/`: baris baru dan nilai yang direvisi BPS.
+3. **Cek mutu otomatis** (`sql/mutu.sql` dari TK2) pada data gabungan di database percobaan. Bila batas dilanggar, pemuatan **berhenti**, `data/bersih/` tidak diubah, dan log mencatat PERINGATAN. Penanggung jawab data (Samuel) memeriksa setiap peringatan dan mengisi kolom *tindakan*.
+4. **Muat dan bangun ulang** seluruh sistem (`jalankan_semua.py`), lalu **satu baris log** di [`log/pembaruan.md`](log/pembaruan.md).
+
+| Batas cek mutu | Nilai | Alasan |
+|---|---|---|
+| Baris ganda (tahun, kode) | 0 | Baris ganda membuat jumlah penduduk miskin dan rata-rata terhitung dua kali. |
+| Nilai di luar rentang (P0/TPT 0–100, RLS 0–20, garis & jumlah > 0) | 0 | Angka mustahil berarti salah salin; tidak boleh masuk model. |
+| Ejaan nama wilayah berbeda, kode tanpa pasangan | 0 | Wilayah yang sama akan terhitung dua kali di peta dan peringkat. |
+| Nilai kosong | ≤ 2% baris yang masuk | Satu dua sel kosong masih bisa dibuang saat pembersihan; lebih dari itu berarti tabel terpotong. |
+| Tahun baru | lengkap 36 wilayah | Peringkat 35 kab/kota dan indeks prioritas butuh semua wilayah pada tahun yang sama. |
+| Lonjakan P0 baru > 3 poin dalam setahun | 0 | Di 2010–2026 hanya terjadi 2 kali (2018); lonjakan baru lebih mungkin salah ketik, jadi dicek manusia dulu. |
+
+Data sumber bersifat **tahunan** (kemiskinan Maret dirilis BPS sekitar Oktober, TPT Agustus sekitar November, RLS sekitar November), jadi sebagian besar pembaruan mingguan mencatat "tidak ada data baru". Pengecekan mingguan memastikan rilis baru atau revisi BPS masuk paling lambat seminggu setelah terbit, tanpa ada yang perlu ingat membuka situs BPS.
 
 ## Temuan utama
 - P0 Jawa Tengah turun dari 16,11% (2010) ke 9,21% (Maret 2026); penduduk miskin berkurang 1,93 juta orang (`sql/hasil/D1`).
