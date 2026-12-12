@@ -39,5 +39,18 @@ Sumber: BPS Jateng, *[IPM] Rata-rata Lama Sekolah Menurut Kabupaten/Kota*. Tabel
 | `wilayah` | Nama wilayah versi BPS |
 | `nama_gadm`, `hasc` | Nama dan kode asli di GADM |
 
+## Database `lentera.duckdb` (TK2)
+Dibangun oleh `etl/muat.py`; skema di `skema/skema.sql` dan `skema/erd.md`.
+
+| Tabel | Baris | Kunci | Isi |
+|---|---|---|---|
+| `wilayah` | 36 | `kode` | `kode`, `nama`, `jenis` (`provinsi`/`kabupaten`/`kota`, dari awalan nama) |
+| `tahun` | 17 | `tahun` | `pandemi` (2020–2021), `ada_tpt`, `ada_rls` (tabel BPS tersedia atau tidak) |
+| `kemiskinan` | 612 | `(tahun, kode)` | kolom sama dengan CSV kemiskinan, tanpa `wilayah` |
+| `tpt` | 540 | `(tahun, kode)` | `tpt` |
+| `rls` | 252 | `(tahun, kode)` | `rls` |
+| `stg_*` | 612/540/252 | – | salinan CSV apa adanya (semua teks), untuk pemeriksaan mutu |
+| `v_kabkota` (view) | 595 | – | `kemiskinan` + `nama`, `jenis`, tanpa baris provinsi |
+
 ## `dasbor/data.json`
 Keluaran `analisis/bangun_data.py`: seri per wilayah, ringkasan deskriptif, korelasi dan regresi (diagnostik), hasil backtest dan perkiraan (prediktif), serta bahan indeks prioritas (preskriptif). Jangan diedit tangan.
