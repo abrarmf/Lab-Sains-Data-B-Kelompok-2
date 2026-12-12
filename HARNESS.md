@@ -29,7 +29,7 @@ Aplikasi lain : situs BPS Jawa Tengah lewat panel browser aplikasi Claude, lihat
 
 ## Bukti commit
 - Commit TK1 lama dari harness dengan baris `Co-authored-by`: <https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/commit/d0b09ff8e4f2e196bf051e9661e308450111fb60> (`d0b09ff`, 26 Nov 2026).
-- Commit TK1 Lentera Jateng dari harness, juga dengan baris `Co-Authored-By`: lihat PR TK1 di tab *Pull requests* (dibuat 12 Des 2026).
+- Commit TK1 Lentera Jateng dari harness, dengan baris `Co-Authored-By: Claude Opus 5.5`: <https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/commit/1a836bf34d855a24a6274705a804863559141388> (`1a836bf`, 12 Des 2026).
 
 ## Sambungan ke aplikasi lain (Paket Dasar 5, slide 9)
 ```
