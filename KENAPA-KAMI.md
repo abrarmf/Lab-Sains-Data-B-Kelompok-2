@@ -1,6 +1,6 @@
 # KENAPA KAMI — Lentera Jateng
 
-Penanggung jawab: Muhammad Dezra Aria · v1 (TK1) 12 Des 2026 · direview: Abrar, Dezra, Samuel
+Penanggung jawab: Muhammad Dezra Aria · v1 (TK1) dan v2 (TK2) 12 Des 2026 · direview: Abrar, Dezra, Samuel
 Versi proyek lama (harga bumbu) ada di cabang `arsip-tk1`.
 
 **Pertanyaan v1:** mengapa perlu sistem database kelompok, padahal tabel BPS, spreadsheet, dan portal data pemerintah sudah ada?
@@ -30,3 +30,9 @@ Satu database yang menggabungkan 17 tahun kemiskinan + pengangguran (TPT) + lama
 ## Celah yang kami akui
 - P0 kab/kota berasal dari survei sampel; perubahan kecil (di bawah ±0,5 poin) bisa bukan perubahan nyata.
 - Peta memakai batas GADM yang lebih tua; cukup untuk visualisasi, bukan peta resmi.
+
+## Perubahan v2 (TK2)
+- **Bukti baru dari query kelompok:** hampir separuh penduduk miskin Jawa Tengah (47,91%) tinggal di 10 kabupaten (`sql/hasil/D4-konsentrasi-jumlah-miskin.csv`), dan lima di antaranya tidak masuk 10 P0 tertinggi (`D2`). Tabel BPS satu tahun hanya menampilkan P0 dan jumlah berdampingan, tanpa pangsa kumulatif; perencana yang hanya mengurutkan P0 akan melewatkan Banyumas, Cilacap, Grobogan, Magelang, dan Demak.
+- **Bukti untuk arah program:** P0 2025 turun bertahap dari 10,59% (RLS rendah) ke 7,07% (RLS tinggi) (`G1`), sedangkan beda kelompok TPT hanya 0,22 poin (`G2`). Tidak satu pun alternatif di atas menggabungkan tabel kemiskinan dengan tabel RLS dan TPT.
+- **Biaya dicek ulang 12 Des 2026:** tabel BPS dan Satu Data tetap gratis; Google Workspace tetap mulai US$2,50/pengguna/bulan (komitmen tahunan).
+- **Kapan alternatif lebih baik (diperbarui):** bila perencana hanya butuh **urutan P0 satu tahun**, tabel BPS sudah cukup, karena 10 teratas P0 2026 (`D2`) bisa dibaca langsung di sana. Database kami baru berguna bila keputusan juga memperhitungkan jumlah penduduk miskin, tren, dan faktor pendamping.

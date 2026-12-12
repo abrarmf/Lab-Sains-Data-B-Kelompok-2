@@ -12,13 +12,14 @@ Empat pertanyaan analitik (deskriptif, diagnostik, prediktif, preskriptif) ada d
 3. **Jangan menulis kunci, token, atau sandi** ke berkas apa pun. Simpan di `.env` (sudah di `.gitignore`). Kunci yang terlanjur ter-commit dianggap bocor: cabut, buat baru, catat di `LOG-AI.md`.
 4. **Data pribadi tidak masuk repo**: nama, nomor HP, email, alamat, NIK orang sungguhan. Data proyek ini adalah agregat wilayah dari BPS, jadi tidak memuat data pribadi. Data penerima bantuan (mis. DTSEN) tidak dipakai.
 5. **Data mitra atau instansi** yang tidak publik tidak ditempel ke layanan AI yang memakai percakapan untuk melatih model; anonimkan dulu.
-6. **Jangan mengubah isi `data/mentah/`** (tidak di-commit). Data publik BPS yang sudah dibersihkan disimpan di `data/bersih/`; setiap perubahan berkas di sana wajib dicek ulang dengan checksum per tahun terhadap tabel BPS dan dicatat di `LOG-AI.md`.
-7. **Angka di dasbor dihitung oleh skrip**, bukan diketik tangan. Ubah `analisis/bangun_data.py`, jalankan ulang, lalu `analisis/rakit_html.py`. Jangan mengedit `dasbor/index.html` atau `dasbor/data.json` langsung; ubah `dasbor/templat.html`.
-8. **Klaim sebab-akibat dilarang** kecuali ada desain yang mendukungnya. Analisis diagnostik di proyek ini bersifat asosiasi tingkat wilayah.
-9. **Model prediktif selalu dibandingkan dengan tebakan naif** (nilai tahun terakhir) pada backtest. Bila tidak lebih baik, tulis apa adanya.
-10. **Skill pihak ketiga** dipakai hanya setelah diperiksa dan dicatat di `SKILL-TERPASANG.md`. Skill yang di-commit ke repo ditaruh di `.claude/skills/`.
-11. **Tag Release** (`tugas-1`, `tugas-2`, …) tidak boleh dipindah atau dihapus. Jangan pernah melakukan `git push --force`.
-12. Tulis dalam **bahasa Indonesia** yang singkat dan jelaskan alasannya, supaya setiap anggota bisa menjelaskan isi repo saat ditanya.
+6. **Database tidak di-commit**: `lentera.duckdb` selalu dibangun ulang dengan `python etl/muat.py`. Query hanya membaca; perubahan data lewat `etl/bersihkan.sql`.
+7. **Jangan mengubah isi `data/mentah/`** (tidak di-commit). Data publik BPS yang sudah dibersihkan disimpan di `data/bersih/`; setiap perubahan berkas di sana wajib dicek ulang dengan checksum per tahun terhadap tabel BPS dan dicatat di `LOG-AI.md`.
+8. **Angka di dasbor dihitung oleh skrip**, bukan diketik tangan. Ubah `analisis/bangun_data.py`, jalankan ulang, lalu `analisis/rakit_html.py`. Jangan mengedit `dasbor/index.html` atau `dasbor/data.json` langsung; ubah `dasbor/templat.html`.
+9. **Klaim sebab-akibat dilarang** kecuali ada desain yang mendukungnya. Analisis diagnostik di proyek ini bersifat asosiasi tingkat wilayah.
+10. **Model prediktif selalu dibandingkan dengan tebakan naif** (nilai tahun terakhir) pada backtest. Bila tidak lebih baik, tulis apa adanya.
+11. **Skill pihak ketiga** dipakai hanya setelah diperiksa dan dicatat di `SKILL-TERPASANG.md`. Skill yang di-commit ke repo ditaruh di `.claude/skills/`.
+12. **Tag Release** (`tugas-1`, `tugas-2`, …) tidak boleh dipindah atau dihapus. Jangan pernah melakukan `git push --force`.
+13. Tulis dalam **bahasa Indonesia** yang singkat dan jelaskan alasannya, supaya setiap anggota bisa menjelaskan isi repo saat ditanya.
 
 ## Struktur
 | Path | Isi |
@@ -33,7 +34,11 @@ Empat pertanyaan analitik (deskriptif, diagnostik, prediktif, preskriptif) ada d
 | `data/peta/` | batas 35 kab/kota Jawa Tengah (GADM) dengan kode BPS |
 | `data/sampel/` | potongan kecil untuk dibaca cepat |
 | `data/mentah/` | salinan asli dari sumber, **tidak di-commit** |
-| `kamus-data.md` | arti setiap kolom di `data/` |
+| `kamus-data.md` | arti setiap kolom di `data/` dan tabel database |
+| `skema/` | `erd.md` (Mermaid), `skema.sql` (DuckDB) |
+| `etl/` | `muat.py` (bangun `lentera.duckdb` dari nol), `bersihkan.sql` |
+| `sql/` | `mutu.sql`, `deskriptif/`, `diagnostik/`, `hasil/` (CSV), `tafsiran.md`, `jalankan.py` |
+| `laporan-mutu-data.md` | temuan mutu data, jumlah baris sebelum/sesudah |
 | `analisis/` | `bangun_data.py` (4 lapis analitik → `dasbor/data.json`), `rakit_html.py` |
 | `dasbor/` | `templat.html` (sumber), `data.json` dan `index.html` (hasil skrip) |
 
