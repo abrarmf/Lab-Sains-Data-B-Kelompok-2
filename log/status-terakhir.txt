@@ -1,1 +1,1 @@
-OK, tidak ada data baru; database, model, dan dasbor dibangun ulang
+PERINGATAN: gagal mengambil tabel BPS kemiskinan (HTTPError: HTTP Error 403: Forbidden); tpt (HTTPError: HTTP Error 403: Forbidden); rls (HTTPError: HTTP Error 403: Forbidden). Bila 403 dari server GitHub: situs BPS menolak akses otomatis; isi secret BPS_KUNCI_API untuk memakai WebAPI resmi. Sisanya: OK, tidak ada data baru; database, model, dan dasbor dibangun ulang
