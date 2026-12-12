@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Slide presentasi · Lentera Jateng</title>
+<style>
+@page{size:338.7mm 190.5mm;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;color:#141b2d}
+.s{width:338.7mm;height:190.5mm;padding:14mm 18mm;position:relative;break-after:page;overflow:hidden;background:#fff}
+.s:last-child{break-after:auto}
+.s.gelap{background:#121a33;color:#eef2fb}
+.k{font-size:11pt;letter-spacing:.14em;text-transform:uppercase;color:#b45309;font-weight:700;margin:0 0 6px}
+.gelap .k{color:#f5b041}
+h1{font-size:32pt;line-height:1.15;margin:0 0 10px} h2{font-size:24pt;line-height:1.2;margin:0 0 12px}
+p,li{font-size:15pt;line-height:1.42} ul{margin:6px 0;padding-left:24px} li{margin:5px 0}
+.big{font-size:44pt;font-weight:700;color:#b45309;line-height:1.05} .gelap .big{color:#f5b041}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12mm;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm}
+.kartu{border:1px solid #d5dbe8;border-radius:10px;padding:5mm 6mm}
+.kartu b{display:block;font-size:13pt;color:#5b6680;font-weight:600}
+.kartu .n{font-size:28pt;font-weight:700;color:#141b2d}
+img{width:100%;border:1px solid #d5dbe8;border-radius:6px}
+.kaki{position:absolute;bottom:7mm;left:18mm;right:18mm;font-size:10pt;color:#7f8aa3;display:flex;justify-content:space-between}
+.gelap .kaki{color:#9aa6c4}
+table{border-collapse:collapse;width:100%;font-size:13pt} th,td{border-bottom:1px solid #d5dbe8;padding:5px 8px;text-align:left} th{color:#5b6680}
+td.r{text-align:right}
+code{font:12pt Consolas,monospace;background:#f1f3f8;padding:0 4px;border-radius:3px}
+.siapa{font-size:12pt;color:#5b6680;margin-top:4px}
+</style></head><body>
+
+<section class="s gelap">
+  <p class="k">Lab Sains Data B · Kelompok 2 · Tugas Besar</p>
+  <h1 style="font-size:40pt;margin-top:22mm">Lentera Jateng</h1>
+  <p style="font-size:20pt;max-width:230mm">Sistem database kemiskinan 35 kabupaten/kota Jawa Tengah dengan empat jenis analitik, pembaruan terjadwal, dan memo keputusan.</p>
+  <p style="margin-top:16mm;font-size:14pt">Abrar Mohammad Fathur · Muhammad Dezra Aria · Samuel Pinondang Simanjuntak</p>
+  <div class="kaki"><span>12 Desember 2026</span><span>Data: BPS Provinsi Jawa Tengah (diolah)</span></div>
+</section>
+
+<section class="s">
+  <p class="k">1 · Pengguna dan keputusannya</p>
+  <h2>Setiap tahun setelah BPS merilis angka kemiskinan kabupaten/kota: 10 wilayah mana yang didahulukan, dan arah programnya apa?</h2>
+  <div class="grid">
+    <ul><li><b>Pengguna:</b> tim perencana penanggulangan kemiskinan Provinsi Jawa Tengah</li>
+      <li><b>Kapan:</b> setelah rilis BPS (tabel 2026 diperbarui 21 Okt 2026)</li>
+      <li><b>Masalahnya:</b> 17 tabel tahunan terpisah; faktor pendamping di tabel lain; tidak ada urutan prioritas</li></ul>
+    <ul><li>Tabel BPS, spreadsheet, dan Satu Data Jateng gratis, tetapi tidak satu pun memberi <b>urutan prioritas</b>, <b>arah program</b>, atau <b>pembagian pagu</b></li></ul>
+  </div>
+  <p class="siapa">Menjelaskan: Dezra</p>
+  <div class="kaki"><span>Lentera Jateng</span><span>01-riset/keputusan-dan-pertanyaan.md · KENAPA-KAMI.md</span></div>
+</section>
+
+<section class="s">
+  <p class="k">2 · Data dan database</p>
+  <h2>Tiga tabel BPS → satu database DuckDB yang selalu dibangun ulang dari CSV</h2>
+  <div class="grid">
+    <table><tr><th>Tabel BPS</th><th class="r">Baris</th><th>Tahun</th></tr>
+      <tr><td>Kemiskinan (garis, jumlah, P0)</td><td class="r">612</td><td>2010–2026</td></tr>
+      <tr><td>Pengangguran terbuka (TPT)</td><td class="r">540</td><td>2010–2025</td></tr>
+      <tr><td>Rata-rata lama sekolah (RLS)</td><td class="r">252</td><td>2020–2026</td></tr></table>
+    <ul><li><code>etl/muat.py</code>: staging → <code>bersihkan.sql</code> → 5 tabel berelasi</li>
+      <li>9 pemeriksaan mutu: 0 ganda, 0 kosong, 0 di luar rentang</li>
+      <li>Database tidak di-commit; dibangun ulang setiap pembaruan</li></ul>
+  </div>
+  <p class="siapa">Menjelaskan: Samuel</p>
+  <div class="kaki"><span>Lentera Jateng</span><span>skema/erd.md · laporan-mutu-data.md</span></div>
+</section>
+
+<section class="s">
+  <p class="k">3 · Demo empat analitik</p>
+  <div class="grid3" style="grid-template-columns:repeat(4,1fr);gap:6mm">
+    <div class="kartu"><b>Deskriptif</b><div class="n">9,21%</div><p style="font-size:12.5pt">P0 Jateng Maret 2026, turun dari 16,11% (2010). Brebes tertinggi: 13,89%.</p></div>
+    <div class="kartu"><b>Diagnostik</b><div class="n">r = −0,68</div><p style="font-size:12.5pt">Lama sekolah vs P0 antarwilayah. +1 tahun RLS ≈ P0 1,44 poin lebih rendah. TPT hampir tidak terkait (r = 0,16).</p></div>
+    <div class="kartu"><b>Prediktif</b><div class="n">9,11%</div><p style="font-size:12.5pt">Perkiraan P0 Maret 2027 (8,33–10,12). MAE 2026: 0,152 vs naif 0,241.</p></div>
+    <div class="kartu"><b>Preskriptif</b><div class="n">46,4%</div><p style="font-size:12.5pt">Penduduk miskin terjangkau 10 wilayah indeks (uji 2022–2025) vs 43,4% cara "10 P0 tertinggi".</p></div>
+  </div>
+  <img src="../00-admin/bukti/2026-12-12_tb-dasbor-ringkasan.png" alt="Dasbor halaman ringkasan" style="height:68mm;object-fit:cover;object-position:top;margin-top:5mm">
+  <p class="siapa">Menjelaskan: Abrar (deskriptif, prediktif) · Dezra (diagnostik, preskriptif)</p>
+  <div class="kaki"><span>Lentera Jateng</span><span>dasbor/index.html</span></div>
+</section>
+
+<section class="s">
+  <p class="k">4 · Sistem berjalan sendiri</p>
+  <h2>Tiap Senin 06.00 WIB: ambil → cek mutu → muat → bangun ulang → evaluasi ulang → log</h2>
+  <div class="grid">
+    <ul><li>GitHub Actions <code>perbarui.yml</code>, jadwal <code>0 23 * * 0</code> UTC + tombol manual</li>
+      <li>Batas mutu: ganda 0, kosong ≤ 2%, tahun baru lengkap 36 wilayah, lonjakan baru &gt; 3 poin 0 → bila dilanggar, <b>berhenti memuat</b></li>
+      <li>Log 12 Des: 7 pembaruan, 3 peringatan, semua dengan tindakan</li></ul>
+    <ul><li><b>Peringatan nyata:</b> situs BPS menolak server GitHub (403, pemeriksaan bot). Tidak diakali; jalur WebAPI resmi dengan kunci di secret disiapkan</li>
+      <li><b>Uji ubah satu baris:</b> deskriptif, diagnostik, prediktif, dan preskriptif ikut berubah</li></ul>
+  </div>
+  <p class="siapa">Menjelaskan: Abrar (jadwal) · Samuel (cek mutu dan log)</p>
+  <div class="kaki"><span>Lentera Jateng</span><span>etl/perbarui.py · log/pembaruan.md</span></div>
+</section>
+
+<section class="s">
+  <p class="k">5 · Evaluasi ulang model</p>
+  <div class="grid" style="grid-template-columns:1.05fr 1fr">
+    <div><h2>Naif kalah dua tahun berturut-turut → model dipilih ulang</h2>
+      <table><tr><th>Tahun</th><th>Model aktif</th><th class="r">MAE aktif</th><th class="r">MAE naif</th></tr>
+        <tr><td>2023</td><td>naif</td><td class="r">0,185</td><td class="r">0,185</td></tr>
+        <tr><td>2024</td><td>naif</td><td class="r">0,268</td><td class="r">0,268</td></tr>
+        <tr><td>2025</td><td>naif → pilih ulang</td><td class="r">0,941</td><td class="r">0,941</td></tr>
+        <tr><td>2026</td><td>regresi</td><td class="r">0,152</td><td class="r">0,241</td></tr></table>
+      <p style="font-size:13pt">Aturan ditulis 12 Des 2026, sesudah hasil 2023–2026 terlihat; bukti baru datang dari data 2027.</p></div>
+    <img src="../00-admin/bukti/2026-12-12_tb-dasbor-prediktif.png" alt="Halaman prediktif" style="height:140mm;object-fit:cover;object-position:0 62%">
+  </div>
+  <p class="siapa">Menjelaskan: Abrar</p>
+  <div class="kaki"><span>Lentera Jateng</span><span>model/evaluasi-ulang.md</span></div>
+</section>
+
+<section class="s">
+  <p class="k">6 · Memo keputusan</p>
+  <h2>Dahulukan Brebes, Pemalang, Banjarnegara, Banyumas, Kebumen, Cilacap, Purbalingga, Wonosobo, Grobogan, Rembang</h2>
+  <div class="grid">
+    <ul><li>Menampung <b>45,8%</b> penduduk miskin Jateng; ±56% pagu bila dibagi menurut skor × jumlah miskin</li>
+      <li>Graduasi &amp; pemberdayaan ekonomi di 9 dari 10; pendidikan orang dewasa di 4; evaluasi program di Cilacap dan Grobogan</li></ul>
+    <ul><li>Satu angka dari tiap jenis analitik, masing-masing bisa dicek di dasbor (13 angka dicocokkan otomatis)</li>
+      <li><b>Keterbatasan:</b> wilayah bukan rumah tangga; galat sampel ±0,5 poin; perkiraan tidak berlaku saat guncangan</li></ul>
+  </div>
+  <p class="siapa">Menjelaskan: Dezra</p>
+  <div class="kaki"><span>Lentera Jateng</span><span>dokumen/memo-keputusan.pdf</span></div>
+</section>
+
+<section class="s">
+  <p class="k">7 · Kapan alternatif lebih baik</p>
+  <div class="grid">
+    <ul><li><b>Tabel BPS langsung:</b> cukup untuk angka satu wilayah, atau bila rapat hanya ingin persentase tertinggi</li>
+      <li><b>Pengingat kalender + salin setahun sekali:</b> lebih murah bila tim tidak mendaftar kunci WebAPI; datanya tahunan</li>
+      <li><b>Data mikro / penerima bantuan:</b> satu-satunya pilihan untuk memilih rumah tangga</li></ul>
+    <ul><li><b>Sistem kami lebih baik</b> bila ingin menjangkau penduduk miskin terbanyak (46,4% vs 43,4%) dan butuh alasan arah program</li>
+      <li>Untuk perkiraan tahun depan: selisih galat dengan naif hanya 0,09 poin, di bawah galat sampel survei</li>
+      <li>Biaya: Rp0 (GitHub Actions gratis untuk repo publik)</li></ul>
+  </div>
+  <p class="siapa">Menjelaskan: Dezra</p>
+  <div class="kaki"><span>Lentera Jateng</span><span>KENAPA-KAMI.md (final)</span></div>
+</section>
+
+<section class="s gelap">
+  <p class="k">8 · Siapa mengerjakan apa</p>
+  <div class="grid3" style="margin-top:8mm">
+    <div><p class="big">Abrar</p><p>Harness, sumber data, model dan evaluasi ulang, pembaruan terjadwal, dasbor</p></div>
+    <div><p class="big">Dezra</p><p>Keputusan &amp; pertanyaan, KENAPA-KAMI, diagnostik, preskriptif, memo, laporan dan slide</p></div>
+    <div><p class="big">Samuel</p><p>Skema dan ETL, cek mutu data dan pemeriksaan log, kamus data</p></div>
+  </div>
+  <p style="margin-top:10mm">Release: tugas-1 · tugas-2 · tugas-3 · tb-m1 · tb-m2 · tb-m3 · final. AI dipakai dan dicatat di LOG-AI.md.</p>
+  <div class="kaki"><span>Terima kasih</span><span>github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2</span></div>
+</section>
+</body></html>

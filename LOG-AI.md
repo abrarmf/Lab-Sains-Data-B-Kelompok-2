@@ -100,3 +100,14 @@ Dicek   :
 - Run GitHub Actions #48992042379 (ubuntu-latest, Python 3.12.16, repo kosong) membangun seluruh sistem; `dasbor/data.json` hasilnya sama dengan versi repo kecuali bagian `pembaruan` (log).
 - **Belum diuji orang di luar kelompok**; ditulis terang di README dan Papan Status.
 Direview: Abrar, Dezra, Samuel
+
+## 12 Des 2026, Abrar — Tugas Besar final: memo keputusan, laporan, slide, KENAPA-KAMI final (harness: Claude Code)
+Perintah: "Tulis memo keputusan satu halaman dengan bahasa sederhana: buka dengan saran, satu angka dari tiap jenis analitik beserta bagian dasbor tempat mengeceknya, dan keterbatasan. Cocokkan setiap angka dengan dasbor. Selesaikan KENAPA-KAMI final, laporan, dan slide dalam PDF."
+Hasil   : `dokumen/buat_dokumen.py` → `dokumen/memo-keputusan.pdf` (1 halaman), `laporan.pdf` (6 halaman), `slide.pdf` (9 slide 16:9); tangkapan layar dasbor `00-admin/bukti/2026-12-12_tb-dasbor-*.png`; KENAPA-KAMI bagian final; baris prediktif di `01-riset/keputusan-dan-pertanyaan.md`; Papan Status TB di README. Dasbor: catatan di bawah daftar preskriptif kini menampilkan jumlah penduduk miskin di 10 teratas dan bagian pagunya (supaya angka memo "1,51 juta, 45,8%, 56%" bisa dicek di dasbor). `etl/perbarui.py --md` menulis ulang `log/pembaruan.md` dari CSV setelah kolom tindakan diisi.
+Dicek   :
+- Memo: semua angka diambil dengan query dari `lentera.duckdb`; skrip mencocokkan 13 angka/daftar dengan `dasbor/data.json` (termasuk urutan 10 teratas yang dihitung ulang dari bahan skor dasbor) → semua cocok. Rata-rata P0 per kelompok RLS (10,59 vs 7,07) **tidak** dipakai di memo karena tidak tampil di dasbor; memo memakai kemiringan regresi RLS (1,44 poin per tahun sekolah) yang tampil di halaman Diagnostik.
+- Laporan: ρ peringkat 2010 vs 2026 = 0,94 dan "10 P0 tertinggi sama persis" dicek ulang dengan query (sama persis 2021–2026). Temuan mutu (72 pasangan TPT, 360 RLS, 4 tahun selisih pembulatan) sama dengan `laporan-mutu-data.md`.
+- Biaya KENAPA-KAMI dicek ulang 12 Des 2026: GitHub Docs "GitHub Actions billing" (runner standar di repo publik gratis; repo ini publik, dicek dengan `gh repo view`); durasi satu run ±33 detik dari API run #48992042379. Halaman WebAPI BPS tidak mencantumkan tarif → "perlu dicek". Halaman harga Google Workspace dibuka 12 Des 2026: paket Base US$2,50 per pengguna per bulan dengan komitmen tahunan.
+- PDF dilihat halaman per halaman: memo pas satu halaman; gambar slide 3 sempat menabrak kaki slide dan gambar laporan menyisakan halaman kosong → ukuran gambar diperkecil.
+- Baris log Actions kedua diberi tindakan (menunggu kunci WebAPI). Kunci tidak dibuat oleh AI: pendaftaran akun WebAPI BPS dan pengisian secret `BPS_KUNCI_API` harus dilakukan anggota sendiri.
+Direview: Abrar, Dezra, Samuel

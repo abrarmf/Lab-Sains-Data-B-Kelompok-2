@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Laporan Tugas Besar · Lentera Jateng</title>
+<style>
+@page{size:A4;margin:16mm 17mm 18mm}
+body{font:10.4pt/1.5 "Segoe UI",Arial,sans-serif;color:#141b2d;margin:0}
+h1{font-size:20pt;margin:0 0 4px;line-height:1.2} h2{font-size:13pt;margin:18px 0 6px;color:#1b2a4e;border-bottom:1px solid #d5dbe8;padding-bottom:3px}
+h3{font-size:11pt;margin:12px 0 4px} p{margin:5px 0} ul,ol{margin:4px 0;padding-left:20px} li{margin:2px 0}
+table{border-collapse:collapse;width:100%;margin:6px 0;font-size:9.4pt} th,td{border:1px solid #d5dbe8;padding:3px 6px;text-align:left;vertical-align:top} th{background:#eef2f8}
+td.r{text-align:right;font-variant-numeric:tabular-nums}
+.sub{color:#5b6680} .kotak{border-left:4px solid #b45309;background:#fff7ed;padding:6px 10px;margin:8px 0}
+img{width:100%;border:1px solid #d5dbe8;margin:6px 0} figure{margin:8px 0;break-inside:avoid} figcaption{font-size:9pt;color:#5b6680}
+code{font:9pt Consolas,monospace;background:#f1f3f8;padding:0 3px;border-radius:3px}
+.hal{break-before:page}
+</style></head><body>
+
+<h1>Lentera Jateng: Sistem Database Kemiskinan Jawa Tengah dengan Empat Jenis Analitik</h1>
+<p class="sub">Laporan Tugas Besar · Lab Sains Data (B) Kelompok 2 · Program Studi Bisnis Digital FEB UNDIP · 12 Desember 2026<br>
+Abrar Mohammad Fathur (12010223140022) · Muhammad Dezra Aria (12010223140038) · Samuel Pinondang Simanjuntak (12010223140072)<br>
+Repo: github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2 · Release <code>final</code> · Direview: Abrar, Dezra, Samuel</p>
+
+<div class="kotak"><b>Ringkasan.</b> Lentera Jateng menggabungkan tabel kemiskinan, pengangguran terbuka (TPT), dan rata-rata lama sekolah (RLS) BPS Jawa Tengah untuk 35 kabupaten/kota (2010–2026) ke dalam satu database DuckDB, lalu menjawab empat pertanyaan analitik di satu dasbor. Sistem memeriksa data baru setiap Senin 06.00 WIB lewat GitHub Actions, menghentikan pemuatan bila mutu data dilanggar, mengevaluasi ulang model prediktif, dan mencatat setiap pembaruan. Keluarannya dipakai menulis memo keputusan: dahulukan 10 kabupaten (Brebes, Pemalang, Banjarnegara, Banyumas, Kebumen, Cilacap, Purbalingga, Wonosobo, Grobogan, Rembang) yang menampung 45,8% penduduk miskin Jawa Tengah.</div>
+
+<h2>1. Pengguna dan keputusan</h2>
+<p><b>Pengguna:</b> tim perencana penanggulangan kemiskinan tingkat provinsi Jawa Tengah. <b>Kapan:</b> setiap tahun setelah BPS memperbarui tabel kemiskinan kabupaten/kota (tabel 2026 diperbarui BPS 21 Oktober 2026). <b>Keputusan:</b> 10 kabupaten/kota mana yang didahulukan untuk perhatian dan anggaran tahun berikutnya, dan arah program apa yang ditekankan di tiap wilayah. Rincian: <code>01-riset/keputusan-dan-pertanyaan.md</code>.</p>
+
+<h2>2. Data dan database</h2>
+<table><tr><th>Sumber (BPS Provinsi Jawa Tengah)</th><th>Isi</th><th class="r">Baris</th><th>Tahun</th></tr>
+<tr><td>Kemiskinan Menurut Kabupaten/Kota</td><td>garis kemiskinan, jumlah dan persentase penduduk miskin (P0)</td><td class="r">612</td><td>2010–2026</td></tr>
+<tr><td>Tingkat Pengangguran Terbuka (TPT)</td><td>TPT Agustus (%)</td><td class="r">540</td><td>2010–2025 tanpa 2016</td></tr>
+<tr><td>[IPM] Rata-rata Lama Sekolah</td><td>RLS penduduk ≥ 25 tahun</td><td class="r">252</td><td>2020–2026</td></tr></table>
+<p>Data agregat wilayah, tanpa data pribadi, dipakai sesuai Syarat dan Ketentuan BPS. Database <code>lentera.duckdb</code> tidak di-commit; <code>etl/muat.py</code> selalu membangunnya dari CSV di <code>data/bersih/</code>: tabel staging (semua teks) → <code>etl/bersihkan.sql</code> → lima tabel berelasi <code>wilayah</code>, <code>tahun</code>, <code>kemiskinan</code>, <code>tpt</code>, <code>rls</code> (ERD di <code>skema/erd.md</code>). Sembilan pemeriksaan mutu (<code>sql/mutu.sql</code>) menemukan 0 baris ganda, 0 nilai kosong, 0 nilai di luar rentang, dan 0 ejaan berbeda. Yang tercatat: 72 pasangan TPT dan 360 pasangan RLS memang tidak diterbitkan BPS, selisih pembulatan provinsi vs jumlah kabupaten/kota pada 4 tahun, dan 2 lonjakan P0 lebih dari 3 poin (2017→2018). Rincian: <code>laporan-mutu-data.md</code>.</p>
+
+<h2>3. Empat jenis analitik</h2>
+<table><tr><th style="width:16%">Jenis</th><th style="width:30%">Pertanyaan</th><th>Hasil (sumber)</th></tr>
+<tr><td>Deskriptif</td><td>Bagaimana P0 berubah 2010–2026, dan di mana tertinggi?</td><td>P0 Jawa Tengah turun dari 16,11% ke 9,21% (Maret 2026; 3,29 juta orang). Brebes tertinggi (13,89%). Rata-rata kabupaten 9,65% vs kota 5,54%. 47,9% penduduk miskin tinggal di 10 kabupaten (query D1–D5).</td></tr>
+<tr><td>Diagnostik</td><td>Apa yang bergerak bersama P0 antarwilayah?</td><td>Lama sekolah: r = −0,68 (p &lt; 0,001); tiap tambahan 1 tahun RLS sejalan dengan P0 sekitar 1,44 poin lebih rendah. Rata-rata P0 10,59% di kelompok RLS rendah vs 7,07% di RLS tinggi. TPT hampir tidak terkait (r = 0,16; p = 0,36). Peringkat bertahan: ρ 2010 vs 2026 = 0,94 (G1–G3). Asosiasi, bukan sebab-akibat.</td></tr>
+<tr><td>Prediktif</td><td>Berapa P0 Maret 2027, dan apakah lebih baik dari tebakan naif?</td><td>TK3: latih 2017–2022 memilih naif (MAE 0,679); uji 2023–2026 naif 0,409, drift teredam 0,318. Tugas Besar: evaluasi ulang memilih ulang regresi mulai 2026 (MAE 2026: 0,152 vs naif 0,241). Perkiraan P0 2027: 9,11% (rentang 80%: 8,33–10,12).</td></tr>
+<tr><td>Preskriptif</td><td>10 wilayah mana yang didahulukan dan arah programnya?</td><td>Indeks 6 indikator (bobot 30/25/15/10/10/10, bisa diubah di dasbor): Brebes 89,5 di urutan pertama. Uji 2022–2025: menjangkau 46,4% penduduk miskin tahun berikutnya vs 43,4% bila hanya memilih 10 P0 tertinggi.</td></tr></table>
+<figure><img src="../00-admin/bukti/2026-12-12_tb-dasbor-ringkasan.png" alt="Halaman ringkasan dasbor" style="max-height:105mm;object-fit:cover;object-position:top"><figcaption>Gambar 1. Halaman Ringkasan dasbor: peta P0 2026, status pengecekan data terakhir, dan jalan ke empat lapis analitik.</figcaption></figure>
+
+<h2 class="hal">4. Sistem yang berjalan sendiri</h2>
+<h3>4.1 Pembaruan data terjadwal</h3>
+<p><code>etl/perbarui.py</code> dijalankan GitHub Actions (<code>.github/workflows/perbarui.yml</code>) tiap Senin 06.00 WIB (<code>0 23 * * 0</code> UTC), dan bisa dijalankan manual. Urutannya: ambil tabel BPS terbaru dan CSV di <code>data/masuk/</code> → bandingkan dengan <code>data/bersih/</code> → cek mutu otomatis di database percobaan → muat → bangun ulang seluruh sistem → satu baris di <code>log/pembaruan.md</code>. Langkah terakhir workflow sengaja dibuat merah bila ada PERINGATAN, supaya kegagalan tidak diam-diam.</p>
+<table><tr><th>Batas cek mutu</th><th>Nilai</th><th>Alasan</th></tr>
+<tr><td>Baris ganda; nilai di luar rentang; ejaan nama berbeda; kode tanpa pasangan</td><td>0</td><td>Menghitung ganda atau memasukkan angka mustahil ke model dan peringkat</td></tr>
+<tr><td>Nilai kosong</td><td>≤ 2% baris masuk</td><td>Lebih dari itu berarti tabel terpotong</td></tr>
+<tr><td>Tahun baru</td><td>36 wilayah</td><td>Peringkat dan indeks butuh semua wilayah</td></tr>
+<tr><td>Lonjakan P0 baru &gt; 3 poin</td><td>0</td><td>Hanya 2 kali dalam 2010–2026; lebih mungkin salah ketik</td></tr></table>
+<p><b>Log per 12 Des 2026:</b> 7 pembaruan, 3 dengan peringatan, semuanya dengan tindakan tertulis. (1) Uji sengaja: 8 baris TPT ganda di <code>data/masuk/</code> → data tidak dimuat. (2–3) Dua run GitHub Actions: halaman tabel BPS menolak server GitHub dengan pemeriksaan bot (HTTP 403). Penolakan ini tidak diakali; workflow disiapkan memakai WebAPI resmi BPS dengan kunci di secret <code>BPS_KUNCI_API</code>, yang harus didaftarkan anggota. Dari laptop, pembacaan halaman BPS berhasil: 180 nilai tahun terbaru sama persis dengan data di repo. Uji jalur muat: 36 baris TPT 2025 dihapus lalu dipulihkan otomatis oleh pembaruan, dan hasilnya identik dengan berkas asli.</p>
+<h3>4.2 Evaluasi ulang model</h3>
+<p><code>model/evaluasi_ulang.py</code> menghitung MAE kelima model untuk setiap tahun target (tebakan hanya memakai data sebelum tahun target), memantau model aktif sejak 2023, dan menerapkan aturan tindak lanjut: bila satu model lain lebih baik dua tahun berturut-turut, model dipilih ulang dengan MAE terkecil atas semua tahun. Aturan ini ditulis 12 Des 2026, sesudah hasil 2023–2026 terlihat, sehingga tabelnya adalah penerapan mundur; bukti baru datang dari data 2027.</p>
+<table><tr><th>Tahun target</th><th>Model aktif</th><th class="r">MAE model aktif</th><th class="r">MAE naif</th><th>Tindakan</th></tr>
+<tr><td>2023</td><td>naif</td><td class="r">0,185</td><td class="r">0,185</td><td>–</td></tr>
+<tr><td>2024</td><td>naif</td><td class="r">0,268</td><td class="r">0,268</td><td>– (4 model lebih baik)</td></tr>
+<tr><td>2025</td><td>naif</td><td class="r">0,941</td><td class="r">0,941</td><td>kalah 2 tahun berturut-turut → pilih ulang atas 2017–2025: regresi 0,597 vs naif 0,607</td></tr>
+<tr><td>2026</td><td>regresi</td><td class="r">0,152</td><td class="r">0,241</td><td>– (lebih baik dari naif)</td></tr></table>
+<figure><img src="../00-admin/bukti/2026-12-12_tb-dasbor-prediktif.png" alt="Halaman prediktif dasbor" style="max-height:120mm;object-fit:cover;object-position:top"><figcaption>Gambar 2. Halaman Prediktif: hasil uji TK3, galat per tahun (naif vs model aktif), dan tabel evaluasi ulang.</figcaption></figure>
+<h3>4.3 Uji sederhana: ubah satu baris</h3>
+<p>Di salinan repo terpisah, P0 Brebes 2026 diubah lewat <code>data/masuk/</code> lalu pembaruan dijalankan. Hasilnya: deskriptif (rata-rata P0 2026: 8,95 → 9,00), prediktif (perkiraan Brebes 2027: 13,67 → 15,50; MAE 2026: 0,152 → 0,209), dan preskriptif (P0 Brebes di indeks: 13,89 → 15,89) ikut berubah. Diagnostik memakai 2025, tahun terakhir yang punya P0, TPT, dan RLS sekaligus. Karena itu uji kedua mengubah P0 Brebes 2025, dan R² regresi diagnostik bergeser dari 0,464 ke 0,469.</p>
+
+<h2>5. Memo keputusan</h2>
+<p><code>dokumen/memo-keputusan.pdf</code> (satu halaman) dibuat oleh <code>dokumen/buat_dokumen.py</code> dari database. Isinya: saran 10 kabupaten dan arah programnya; satu angka dari tiap jenis analitik, masing-masing dengan bagian dasbor tempat angka itu bisa dicek; dan keterbatasannya. Skrip mencocokkan 13 angka/daftar memo dengan <code>dasbor/data.json</code> dan berhenti bila ada yang berbeda. Hasil saat ini: semua cocok.</p>
+
+<h2>6. Menjalankan dari nol</h2>
+<p>README memuat langkah dari laptop kosong: clone → virtualenv → <code>pip install -r requirements.txt</code> → <code>python jalankan_semua.py</code> → buka <code>dasbor/index.html</code>, dengan jumlah baris yang diharapkan. Diuji pada (1) GitHub Actions di Ubuntu dari repo kosong (Python 3.12.16), yang menghasilkan isi dasbor sama kecuali bagian log, dan (2) clone baru + virtualenv baru di Windows (Python 3.12.10) dengan 0 perbedaan isi. Satu temuan diperbaiki: akhir baris CRLF di Windows (<code>.gitattributes</code>). <b>Uji oleh orang di luar kelompok belum dilakukan.</b></p>
+
+<h2>7. Kapan alternatif lebih baik</h2>
+<ul>
+<li><b>Tabel BPS langsung</b>: cukup untuk angka satu wilayah satu tahun, atau bila rapat hanya ingin wilayah dengan persentase tertinggi.</li>
+<li><b>Pengingat kalender + salin manual setahun sekali</b>: lebih murah bila tim tidak mendaftar kunci WebAPI. Data kami tahunan, jadi nilai pembaruan mingguan ada pada cek mutu, evaluasi ulang, dan log, bukan pada kesegaran data.</li>
+<li><b>Untuk urutan wilayah tahun depan</b>, angka tahun ini hampir sama baiknya dengan model: selisih galat 2026 hanya 0,09 poin, di bawah galat sampel survei (±0,5 poin).</li>
+<li><b>Data mikro/penerima bantuan</b> tetap satu-satunya pilihan untuk memilih rumah tangga.</li>
+</ul>
+<p>Sistem kami lebih baik bila keputusan ingin menjangkau penduduk miskin terbanyak dan butuh alasan arah program per wilayah. Biaya dicek ulang 12 Des 2026: GitHub Actions gratis untuk repo publik (GitHub Docs); rincian di <code>KENAPA-KAMI.md</code>.</p>
+
+<h2>8. Keterbatasan dan tindak lanjut</h2>
+<ul>
+<li>Jadwal mingguan baru mulai berjalan pada 12 Des 2026; log beberapa minggu belum ada. Run dari server GitHub akan tetap PERINGATAN sampai kunci WebAPI BPS didaftarkan dan disimpan sebagai secret.</li>
+<li>Aturan tindak lanjut model ditulis sesudah melihat hasil 2023–2026; penilaian jujurnya menunggu data 2027 (sekitar Oktober 2027).</li>
+<li>P0 kabupaten/kota berasal dari survei sampel; analisis diagnostik adalah asosiasi antarwilayah; bobot indeks adalah pilihan nilai.</li>
+<li>Batas peta (GADM) lebih tua dari batas resmi; cukup untuk visualisasi.</li>
+</ul>
+
+<h2>9. Pembagian kerja dan pemakaian AI</h2>
+<table><tr><th>Anggota</th><th>Penanggung jawab</th></tr>
+<tr><td>Abrar Mohammad Fathur (ketua)</td><td>Harness, sumber data, model prediktif dan evaluasi ulang, pembaruan terjadwal (<code>etl/perbarui.py</code>, workflow), dasbor</td></tr>
+<tr><td>Muhammad Dezra Aria</td><td>Keputusan dan pertanyaan, KENAPA-KAMI, diagnostik, preskriptif, memo keputusan, laporan dan slide</td></tr>
+<tr><td>Samuel Pinondang Simanjuntak</td><td>Skema dan ETL, cek mutu data (batas dan pemeriksaan peringatan di log), kamus data</td></tr></table>
+<p>Pekerjaan dibantu AI (Claude Code) atas arahan ketua; setiap perintah penting, hasilnya, dan apa yang dicek tercatat di <code>LOG-AI.md</code>. Tidak ada kunci, sandi, atau data pribadi di repo. Release: <code>tugas-1</code>, <code>tugas-2</code>, <code>tugas-3</code>, titik cek <code>tb-m1</code>–<code>tb-m3</code>, dan <code>final</code>.</p>
+<p class="sub">Data: BPS Provinsi Jawa Tengah (diolah), diakses 6 dan 12 Desember 2026. Laporan tugas kuliah; tidak berafiliasi dengan BPS.</p>
+</body></html>
