@@ -3,7 +3,7 @@
 Dasbor analitik kemiskinan 35 kabupaten/kota Jawa Tengah, 2010–2026, dari tabel resmi BPS Provinsi Jawa Tengah.
 Empat lapis analitik: **deskriptif** (apa yang terjadi), **diagnostik** (mengapa), **prediktif** (P0 Maret 2027), dan **preskriptif** (wilayah mana yang didahulukan).
 
-**Buka dasbor:** [`dasbor/index.html`](dasbor/index.html). Unduh lalu buka di browser; satu berkas, data dari database sudah tertanam. Untuk membangun ulang semuanya dari CSV: `pip install -r requirements.txt` lalu `python jalankan_semua.py`.
+**Buka dasbor:** [`dasbor/index.html`](dasbor/index.html). Unduh lalu buka di browser; satu berkas, data dari database sudah tertanam. Cara menjalankan dari laptop kosong: bagian [Menjalankan dari nol](#menjalankan-dari-nol).
 
 ## Papan Status
 
@@ -58,13 +58,20 @@ analisis/               bangun_data.py (query database → data.json), rakit_htm
 dasbor/                 templat.html (sumber), data.json, index.html (hasil akhir)
 ```
 
-## Membangun database dari nol
+## Menjalankan dari nol
+Dari laptop kosong sampai dasbor terbuka. Butuh **Python 3.12** dan git; paket di `requirements.txt`.
+
 ```bash
+git clone https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2.git
+cd Lab-Sains-Data-B-Kelompok-2
+python -m venv .venv
+.venv\Scripts\activate              # Windows. macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt     # pandas, numpy, scipy, duckdb
-python etl/muat.py                  # hapus lentera.duckdb lama, buat tabel, muat CSV, bersihkan
-python sql/jalankan.py              # jalankan sql/mutu*.sql, D1–D5, G1–G3 → sql/hasil/*.csv
+python jalankan_semua.py            # database → query → model → evaluasi ulang → preskriptif → dasbor
 ```
-Hasil yang benar dari `etl/muat.py`:
+Lalu buka `dasbor/index.html` di browser (satu berkas, tanpa server).
+
+Tanda hasilnya benar (cetakan `jalankan_semua.py`):
 ```
 database: lentera.duckdb
   stg_kemiskinan    612 baris dimuat dari kemiskinan_kabkota_2010_2026.csv
@@ -75,15 +82,23 @@ database: lentera.duckdb
   kemiskinan        612
   tpt               540
   rls               252
+...
+model aktif: regresi | prov 2027: 9.11 (8.33–10.12) | q10/q90 -1.007/0.782
+...
+Selesai. Buka dasbor/index.html di browser.
 ```
-`lentera.duckdb` tidak di-commit (ada di `.gitignore`): database selalu dibangun ulang dari CSV di `data/bersih/` (berperan sebagai `data/sumber/` di deck TK2). Skema: `skema/erd.md`. Mutu data: `laporan-mutu-data.md`. Tafsiran query: `sql/tafsiran.md`.
+Sesudah itu isi `sql/hasil/`, `model/`, dan `preskriptif/` sama persis dengan yang di repo. `dasbor/data.json` dan `dasbor/index.html` hanya berbeda di tanggal dibangun.
 
-## Menjalankan seluruh sistem dan dasbor (TK3)
-```bash
-pip install -r requirements.txt
-python jalankan_semua.py
-```
-Urutan yang dijalankan: `etl/muat.py` → `sql/jalankan.py` → `model/prediksi.py` → `preskriptif/prioritas.py` → `analisis/bangun_data.py` (query ke `lentera.duckdb` → `dasbor/data.json`) → `analisis/rakit_html.py` (→ `dasbor/index.html`). Setelah selesai, buka `dasbor/index.html` di browser (tanpa server). Setiap angka di dasbor berasal dari query ke database; uji: mengubah P0 provinsi 2026 di database menjadi 99,99 lalu membangun ulang `data.json` membuat dasbor menampilkan 99,99 (lihat `LOG-AI.md`).
+Catatan:
+- `lentera.duckdb` tidak ada di repo (di `.gitignore`); database selalu dibuat ulang dari CSV di `data/bersih/` oleh `etl/muat.py`. `data/mentah/` juga tidak di-commit dan tidak dibutuhkan.
+- Hanya database: `python etl/muat.py` lalu `python sql/jalankan.py` (query mutu, D1–D5, G1–G3 → `sql/hasil/`).
+- Pembaruan data dari BPS (butuh internet): `python etl/perbarui.py`. Dari laptop, skrip membaca halaman tabel BPS. Bila punya kunci WebAPI BPS, isi variabel lingkungan `BPS_KUNCI_API` (jangan ditulis di berkas).
+- Versi yang diuji: Python 3.12.10 (Windows 11) dan 3.12.16 (Ubuntu, GitHub Actions); paket di Windows: pandas 3.1.2, numpy 2.5.5, scipy 1.18.1, duckdb 2.0.1.
+
+**Sudah diuji dari nol (12 Des 2026):**
+1. **Komputer GitHub** (`ubuntu-latest`, repo kosong, paket dipasang baru): run [perbarui-data #48992042379](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/actions/runs/48992042379) membangun seluruh sistem; isi `dasbor/data.json` hasilnya sama dengan versi di repo kecuali bagian log pembaruan.
+2. **Clone baru + virtualenv baru** di Windows 11 mengikuti langkah di atas persis: berhasil tanpa bantuan, 0 perbedaan isi berkas. Satu-satunya temuan: di Windows, berkas hasil tampil "berubah" hanya karena akhir baris (CRLF); diperbaiki dengan `.gitattributes`.
+3. **Uji oleh orang di luar kelompok: belum dilakukan.** Diisi di Papan Status setelah ada kelompok penguji (nama kelompok, tanggal, tempat tersangkut).
 
 ## Pembaruan data terjadwal (Tugas Besar)
 `etl/perbarui.py` dijalankan GitHub Actions tiap **Senin 06.00 WIB** (`.github/workflows/perbarui.yml`, jadwal `0 23 * * 0` UTC) dan bisa dijalankan manual dari tab Actions (**Run workflow**) atau dengan `python etl/perbarui.py`.

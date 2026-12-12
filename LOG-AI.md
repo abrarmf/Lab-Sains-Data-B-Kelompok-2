@@ -91,3 +91,12 @@ Dicek   :
 - **Uji sederhana deck (di salinan repo terpisah):** P0 Brebes 2026 diubah lewat `data/masuk/` → pembaruan "1 nilai berubah dimuat" → deskriptif (rata-rata P0 2026 8,95 → 9,00), prediktif (perkiraan Brebes 2027 13,67 → 15,50; MAE 2026 0,152 → 0,209) dan preskriptif (bahan P0 Brebes 13,89 → 15,89) ikut berubah. Diagnostik memakai 2025 (tahun terakhir yang punya P0, TPT, RLS), jadi tidak berubah; uji kedua mengubah P0 Brebes 2025 → R² regresi diagnostik 0,464 → 0,469.
 - Enam halaman dasbor dibuka di panel browser lewat server lokal; 0 error JavaScript baru.
 Direview: Abrar, Dezra, Samuel
+
+## 12 Des 2026, Abrar — Tugas Besar m3: README dari nol dan uji jalan dari nol (harness: Claude Code)
+Perintah: "Tulis urutan perintah dari laptop kosong (unduh repo, pasang paket, bangun database, jalankan dasbor) dengan versi Python dan jumlah baris yang diharapkan, lalu uji tanpa bantuan dan perbaiki README sampai berhasil."
+Hasil   : README bagian "Menjalankan dari nol" (menggantikan dua bagian lama), `.gitattributes` (akhir baris LF).
+Dicek   :
+- Clone baru dari GitHub ke folder kosong, virtualenv baru (Python 3.12.10), `pip install -r requirements.txt`, `python jalankan_semua.py` → berhasil; `git diff --ignore-cr-at-eol` kosong (0 perbedaan isi). Tersangkut: semua CSV hasil tampil "berubah" di Windows karena CRLF → ditambah `.gitattributes`.
+- Run GitHub Actions #48992042379 (ubuntu-latest, Python 3.12.16, repo kosong) membangun seluruh sistem; `dasbor/data.json` hasilnya sama dengan versi repo kecuali bagian `pembaruan` (log).
+- **Belum diuji orang di luar kelompok**; ditulis terang di README dan Papan Status.
+Direview: Abrar, Dezra, Samuel
