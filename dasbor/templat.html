@@ -279,7 +279,7 @@ code{font-family:var(--mono);font-size:.9em;background:var(--line-2);padding:1px
         <li>Mengecek salinan data dengan jumlah per tahun (checksum) terhadap tabel di situs BPS. Selisihnya nol. Angka provinsi juga dicocokkan dengan Berita Resmi Statistik.</li>
         <li>Menghitung statistik ringkas lintas wilayah (median, rata-rata, simpangan baku), membandingkan kabupaten dengan kota, dan menghitung perubahan P0 dalam poin persen.</li>
       </ol>
-      <p class="src">Catatan: P0 tingkat kabupaten/kota diukur dari Susenas Maret. Perubahan kecil (di bawah ±0,5 poin) bisa masih dalam batas galat sampel survei.</p>
+      <p class="src">Sumber angka: tabel <code>kemiskinan</code> dan <code>wilayah</code> di <code>lentera.duckdb</code>; query yang setara ada di <code>sql/deskriptif/</code> D1–D5 (hasil dan tafsiran: <code>sql/tafsiran.md</code>). Catatan: P0 tingkat kabupaten/kota diukur dari Susenas Maret. Perubahan kecil (di bawah ±0,5 poin) bisa masih dalam batas galat sampel survei.</p>
     </div>
   </details>
   <div class="grid g2">
@@ -316,7 +316,7 @@ code{font-family:var(--mono);font-size:.9em;background:var(--line-2);padding:1px
         <li>Membaca guncangan pandemi: perubahan TPT 2019→2020 dibandingkan dengan perubahan P0 2019→2021.</li>
         <li>Mengukur persistensi: korelasi peringkat (Spearman) P0 2010 dengan P0 <span class="yNow"></span>.</li>
       </ol>
-      <p class="src">Ini analisis asosiasi tingkat wilayah, bukan bukti sebab-akibat. Hubungan antarwilayah tidak otomatis berlaku untuk rumah tangga (risiko <i>ecological fallacy</i>).</p>
+      <p class="src">Sumber angka: tabel <code>kemiskinan</code>, <code>tpt</code>, <code>rls</code> di <code>lentera.duckdb</code>; perbandingan kelompok yang setara ada di <code>sql/diagnostik/</code> G1–G3. Ini analisis asosiasi tingkat wilayah, bukan bukti sebab-akibat. Hubungan antarwilayah tidak otomatis berlaku untuk rumah tangga (risiko <i>ecological fallacy</i>).</p>
     </div>
   </details>
   <div class="card">
@@ -348,20 +348,20 @@ code{font-family:var(--mono);font-size:.9em;background:var(--line-2);padding:1px
   <details class="method" open><summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>Bagaimana data ini dianalisis<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
       <ol>
-        <li>Empat model sederhana per wilayah: <b>naif</b> (nilai terakhir), <b>drift 5 tahun</b> (tambah rata-rata perubahan 5 tahun), <b>drift teredam</b> (separuh rata-rata perubahan 3 tahun), dan <b>tren log-linear</b> 8 tahun.</li>
-        <li><i>Backtest rolling-origin</i>: untuk setiap tahun target 2017–<span class="yNow"></span>, model hanya melihat data sebelum tahun itu, lalu menebak satu tahun ke depan. Total <span class="num" id="nUji"></span> tebakan (35 wilayah × 10 tahun).</li>
-        <li>Membandingkan galat absolut rata-rata (MAE, poin persen). Model dengan MAE terkecil dipakai untuk <span class="yNext"></span>.</li>
-        <li>Rentang perkiraan diambil dari sebaran galat backtest (persentil 10–90), sehingga sekitar 8 dari 10 tebakan lama jatuh di dalamnya.</li>
+        <li>Lima model per wilayah: <b>naif</b> (nilai terakhir, sebagai pembanding), <b>drift 5 tahun</b>, <b>drift teredam</b> (separuh rata-rata perubahan 3 tahun), <b>tren log-linear</b> 8 tahun, dan <b>regresi linear gabungan</b> (perubahan P0 dijelaskan oleh dua perubahan sebelumnya dan tingkat P0).</li>
+        <li>Data dipisah <b>menurut waktu</b>: tahun target <span class="num" id="spLatih"></span> = data <b>latih</b> (<span class="num" id="nLatih"></span> tebakan), <span class="num" id="spUji"></span> = data <b>uji</b> (<span class="num" id="nUji"></span> tebakan). Setiap tebakan hanya memakai data sebelum tahun targetnya.</li>
+        <li>Model dipilih dari MAE (galat absolut rata-rata, poin persen) pada data <b>latih</b> saja; data uji hanya untuk menilai. Model tidak diganti setelah melihat data uji.</li>
+        <li>Rentang 80% diambil dari sebaran galat latih (persentil 10–90), lalu cakupannya diperiksa di data uji.</li>
       </ol>
-      <p class="src">Keterbatasan: memilih model dari backtest yang sama sedikit menguntungkan model terpilih; selisihnya dengan model naif kecil. Model tidak tahu kebijakan atau guncangan baru (misalnya pandemi).</p>
+      <p class="src">Sumber angka: tabel <code>model_ringkas</code>, <code>model_galat</code>, <code>prediksi</code> di <code>lentera.duckdb</code>, dibuat oleh <code>model/prediksi.py</code>. Rincian: <code>model/hasil-evaluasi.md</code>. Model tidak tahu kebijakan atau guncangan baru (misalnya pandemi).</p>
     </div>
   </details>
   <div class="grid g2">
-    <div class="card"><h2>Uji model: galat rata-rata (MAE)</h2><p class="sub">Makin pendek makin baik. Seluruh tahun vs tanpa tahun pandemi (2020–2021).</p><div id="chMae"></div>
-      <div class="legend"><span><i style="background:var(--s1)" class="sq"></i>Semua tahun target</span><span><i style="background:#9db8e8" class="sq"></i>Tanpa 2020–2021</span></div>
+    <div class="card"><h2>Uji model: galat rata-rata (MAE)</h2><p class="sub">Makin pendek makin baik. Data latih (untuk memilih) vs data uji (untuk menilai).</p><div id="chMae"></div>
+      <div class="legend"><span><i style="background:#9db8e8" class="sq"></i>Latih <span class="num" id="lgLatih"></span></span><span><i style="background:var(--s1)" class="sq"></i>Uji <span class="num" id="lgUji"></span></span></div>
       <div class="finding" id="fMae"></div></div>
-    <div class="card"><h2>Galat per tahun target</h2><p class="sub">MAE model terpilih vs naif. Lonjakan 2018 (P0 turun serentak dan tajam) dan 2020–2022 (pandemi dan pemulihannya) menunjukkan batas model berbasis tren.</p><div id="chMaeYr"></div>
-      <div class="legend"><span><i style="background:var(--fc);height:2px;width:20px;border-radius:0"></i>Model terpilih</span><span><i style="background:var(--muted);height:2px;width:20px;border-radius:0"></i>Naif</span></div></div>
+    <div class="card"><h2>Galat per tahun target</h2><p class="sub">MAE naif vs drift teredam (skenario tren). Area berarsir = data uji. Lonjakan 2018 (P0 turun serentak) dan 2020–2022 (pandemi dan pemulihannya) menunjukkan batas model berbasis tren.</p><div id="chMaeYr"></div>
+      <div class="legend"><span><i style="background:var(--muted);height:2px;width:20px;border-radius:0"></i>Naif (terpilih)</span><span><i style="background:var(--fc);height:2px;width:20px;border-radius:0"></i>Drift teredam (skenario tren)</span><span><i style="background:rgba(37,125,224,.10)"></i>Data uji</span></div></div>
   </div>
   <div class="card mt">
     <div class="card-head"><div><h2>Riwayat dan perkiraan</h2><p class="sub" id="fcSub"></p></div>
@@ -388,8 +388,9 @@ code{font-family:var(--mono);font-size:.9em;background:var(--line-2);padding:1px
         <li>Skor prioritas = rata-rata tertimbang skor indikator × 100, dengan bobot dari slider.</li>
         <li>Usulan arah program memakai aturan transparan: indikator dengan skor ≥ 0,6 memicu label program yang sesuai (misalnya RLS rendah → pendidikan &amp; keterampilan).</li>
         <li>Simulasi anggaran membagi pagu secara proporsional terhadap skor × jumlah penduduk miskin.</li>
+        <li><b>Batasan dari keputusan:</b> tepat 10 wilayah didahulukan. <b>Uji aturan</b> pada tahun asal <span class="num" id="ujiTh"></span>: <span id="ujiPres"></span></li>
       </ol>
-      <p class="src">Ini alat bantu diskusi berbasis aturan, bukan rekomendasi resmi. Efektivitas program tidak diukur di sini; data penerima bantuan (DTSEN) tidak dipakai.</p>
+      <p class="src">Sumber angka: tabel <code>saran_prioritas</code> dan <code>uji_preskriptif</code> di <code>lentera.duckdb</code>, dibuat oleh <code>preskriptif/prioritas.py</code> (rincian: <code>preskriptif/saran-prioritas.md</code>). Ini alat bantu diskusi berbasis aturan, bukan rekomendasi resmi. Efektivitas program tidak diukur di sini; data penerima bantuan (DTSEN) tidak dipakai.</p>
     </div>
   </details>
   <div class="grid" style="grid-template-columns:minmax(0,340px) minmax(0,1fr)" id="presGrid">
@@ -439,9 +440,9 @@ code{font-family:var(--mono);font-size:.9em;background:var(--line-2);padding:1px
       </tbody></table></div></div>
     <div class="card"><h2>Mengulang analisis</h2>
       <ol style="margin:4px 0 0;padding-left:20px;font-size:15px">
-        <li>Ambil repo <a href="https://github.com/abrarmf/lab-sains-data-b-kelompok-2" target="_blank" rel="noopener">abrarmf/lab-sains-data-b-kelompok-2</a>.</li>
-        <li>Jalankan <code>python3 analisis/bangun_data.py</code>: membaca <code>data/bersih/*.csv</code>, menghitung empat lapis, menulis <code>dasbor/data.json</code>.</li>
-        <li>Jalankan <code>python3 analisis/rakit_html.py</code> untuk menanam data ke <code>dasbor/index.html</code>.</li>
+        <li>Ambil repo <a href="https://github.com/abrarmf/lab-sains-data-b-kelompok-2" target="_blank" rel="noopener">abrarmf/lab-sains-data-b-kelompok-2</a>, lalu <code>pip install -r requirements.txt</code>.</li>
+        <li>Jalankan <code>python jalankan_semua.py</code>. Urutannya: <code>etl/muat.py</code> (CSV → database DuckDB <code>lentera.duckdb</code>) → <code>sql/jalankan.py</code> (query deskriptif &amp; diagnostik) → <code>model/prediksi.py</code> → <code>preskriptif/prioritas.py</code> → <code>analisis/bangun_data.py</code> (query database → <code>data.json</code>) → <code>analisis/rakit_html.py</code> (→ <code>index.html</code>).</li>
+        <li>Setiap angka di dasbor ini berasal dari query ke <code>lentera.duckdb</code>; tidak ada angka yang diketik di kode dasbor. Data dibangun: <span class="num" id="tglBangun"></span>.</li>
       </ol>
       <p class="note">Rancangan antarmuka: pedoman <i>ui-ux-pro-max</i> (gaya Data-Dense Dashboard, Fira Sans/Fira Code). Kartu angka meniru struktur komponen <a href="https://21st.dev/aadixc0de/stat-card" target="_blank" rel="noopener">Stat Card (chatcn) di 21st.dev</a>: nilai, perubahan berwarna sesuai arah yang baik, dan sparkline.</p>
     </div>
@@ -706,33 +707,39 @@ function renderDiag(){
 /* ================= PREDIKTIF ================= */
 const PR=D.prediktif;
 function renderPred(){
-  $("#nUji").textContent=PR.n_uji;
-  const order=["naif","drift5","redam","loglin"];
+  $("#nUji").textContent=PR.n_uji;$("#nLatih").textContent=PR.n_latih;
+  $("#spLatih").textContent=PR.latih.join("–");$("#spUji").textContent=PR.uji.join("–");
+  $("#lgLatih").textContent=PR.latih.join("–");$("#lgUji").textContent=PR.uji.join("–");
+  const order=PR.urutan;
   (function(){const host=$("#chMae");host.innerHTML="";const Wd=cw(host),m={t:6,r:52,b:24,l:Wd<480?128:170},gh=44,h=m.t+m.b+order.length*gh;
-    const mx=Math.max(...order.flatMap(k=>[PR.mae[k],PR.mae_noncovid[k]]));const n=nice(0,mx,4),X=lin(0,n.hi,m.l,Wd-m.r);
+    const mx=Math.max(...order.flatMap(k=>[PR.mae[k],PR.mae_latih[k]]));const n=nice(0,mx,4),X=lin(0,n.hi,m.l,Wd-m.r);
     const s=svg(Wd,h,"Perbandingan MAE empat model");host.appendChild(s);
     const g=el("g",{class:"ax grid-l"},s);n.ticks.forEach(t=>{el("line",{x1:X(t),x2:X(t),y1:m.t,y2:h-m.b},g);text(g,X(t),h-6,fmt(t,1),{"text-anchor":"middle"})});
     order.forEach((k,i)=>{const y=m.t+i*gh;const best=k===PR.model_terpilih;
       text(s,m.l-10,y+gh/2+4,PR.label[k]+(best?" ★":""),{class:best?"lbl-d":"lbl-s","text-anchor":"end",style:"fill:var(--text)"});
-      [[PR.mae[k],"var(--s1)",y+6],[PR.mae_noncovid[k],"#9db8e8",y+22]].forEach(([v,c,yy])=>{const bw=X(v)-m.l;
+      [[PR.mae_latih[k],"#9db8e8",y+6],[PR.mae[k],"var(--s1)",y+22]].forEach(([v,c,yy])=>{const bw=X(v)-m.l;
         el("path",{d:`M${m.l},${yy}h${bw-4}a4,4 0 0 1 4,4v6a4,4 0 0 1 -4,4h${-(bw-4)}z`,fill:c},s);text(s,m.l+bw+6,yy+11,fmt(v,3),{class:"lbl-s num",style:"fill:var(--text)"})});
-      const hr=el("rect",{x:0,y,width:Wd,height:gh,class:"hit",tabindex:0,"aria-label":`${PR.label[k]}: MAE ${fmt(PR.mae[k],3)}, tanpa pandemi ${fmt(PR.mae_noncovid[k],3)}`},s);
-      bindTip(hr,`<b>${PR.label[k]}</b><br>MAE semua: <span class="num">${fmt(PR.mae[k],3)}</span> poin<br>Tanpa 2020–21: <span class="num">${fmt(PR.mae_noncovid[k],3)}</span> poin`)})})();
+      const hr=el("rect",{x:0,y,width:Wd,height:gh,class:"hit",tabindex:0,"aria-label":`${PR.label[k]}: MAE latih ${fmt(PR.mae_latih[k],3)}, uji ${fmt(PR.mae[k],3)}`},s);
+      bindTip(hr,`<b>${PR.label[k]}</b><br>MAE latih: <span class="num">${fmt(PR.mae_latih[k],3)}</span> poin<br>MAE uji: <span class="num">${fmt(PR.mae[k],3)}</span> poin`)})})();
   const t=PR.model_terpilih;
-  $("#fMae").innerHTML=`Model terpilih: <b>${PR.label[t]}</b>, MAE <b class="num">${fmt(PR.mae[t],3)}</b> poin, <b>${fmt(PR.perbaikan_vs_naif_persen,1)}%</b> lebih baik daripada naif (<span class="num">${fmt(PR.mae.naif,3)}</span>). Keunggulannya kecil: P0 bergerak lambat, jadi nilai tahun ini sudah tebakan yang kuat. Tanpa tahun pandemi, drift 5 tahun sedikit lebih baik, tetapi lebih buruk saat ada guncangan.`;
-  const yrs=Object.keys(PR.mae_tahun[t]).map(Number);
-  (function(){const host=$("#chMaeYr");host.innerHTML="";const Wd=cw(host),h=250,m={t:14,r:16,b:28,l:40};const all=yrs.flatMap(y=>[PR.mae_tahun[t][y],PR.mae_tahun.naif[y]]);
+  const bu=PR.terbaik_uji;
+  $("#fMae").innerHTML=t==="naif"
+    ?`Pada data latih ${PR.latih.join("–")} tidak ada model yang mengalahkan <b>naif</b> (MAE latih <span class="num">${fmt(PR.mae_latih.naif,3)}</span>), jadi perkiraan resmi ${YN} = angka ${Y1}. Di data uji ${PR.uji.join("–")} hasilnya berbalik: <b>${PR.label[bu]}</b> MAE <b class="num">${fmt(PR.mae[bu],3)}</b> vs naif <span class="num">${fmt(PR.mae.naif,3)}</span>, lebih baik di <b>${PR.menang_vs_naif[bu]} dari 35</b> wilayah. Model tidak diganti setelah melihat data uji; drift teredam ditampilkan sebagai <b>skenario tren</b> saja.`
+    :`Model terpilih: <b>${PR.label[t]}</b>, MAE uji <b class="num">${fmt(PR.mae[t],3)}</b> poin vs naif <span class="num">${fmt(PR.mae.naif,3)}</span>.`;
+  const yrs=Object.keys(PR.mae_tahun.naif).map(Number);
+  (function(){const host=$("#chMaeYr");host.innerHTML="";const Wd=cw(host),h=250,m={t:14,r:16,b:28,l:40};const all=yrs.flatMap(y=>[PR.mae_tahun.redam[y],PR.mae_tahun.naif[y]]);
     const n=nice(0,Math.max(...all),4),X=lin(yrs[0],yrs[yrs.length-1],m.l,Wd-m.r),Y=lin(0,n.hi,h-m.b,m.t);const s=svg(Wd,h,"MAE per tahun target");host.appendChild(s);
+    el("rect",{x:X(PR.uji[0]-.5),y:m.t,width:X(PR.uji[1])-X(PR.uji[0]-.5),height:h-m.b-m.t,fill:"rgba(37,125,224,.10)"},s);
     yAxis(s,Y,n.ticks,m.l,Wd-m.r,v=>fmt(v,1));const ax=el("g",{class:"ax"},s);yrs.forEach((y,i)=>{if(Wd>=480||i%3===0)text(ax,X(y),h-8,String(y),{"text-anchor":"middle"})});
-    [[PR.mae_tahun.naif,"var(--muted)","Naif"],[PR.mae_tahun[t],"var(--fc)",PR.label[t]]].forEach(([o,c,nm])=>{el("path",{d:yrs.map((y,i)=>(i?"L":"M")+X(y)+","+Y(o[y])).join(""),fill:"none",stroke:c,"stroke-width":2},s);
+    [[PR.mae_tahun.naif,"var(--muted)","Naif"],[PR.mae_tahun.redam,"var(--fc)",PR.label.redam]].forEach(([o,c,nm])=>{el("path",{d:yrs.map((y,i)=>(i?"L":"M")+X(y)+","+Y(o[y])).join(""),fill:"none",stroke:c,"stroke-width":2},s);
       yrs.forEach(y=>{const cc=el("circle",{cx:X(y),cy:Y(o[y]),r:4,fill:c,stroke:"#fff","stroke-width":1.5,tabindex:0,"aria-label":`${nm} ${y}: ${fmt(o[y],3)}`},s);bindTip(cc,`<b>${y}</b> · ${esc(nm)}<br>MAE <span class="num">${fmt(o[y],3)}</span> poin`)})})})();
   const sel=$("#fcRegion");sel.innerHTML=`<option value="prov">Provinsi Jawa Tengah</option>`+KODES.map(k=>`<option value="${k}">${esc(W[k].nama)}</option>`).join("");sel.value=RG.max_kode;
   const draw=()=>{const k=sel.value;const isP=k==="prov";const vals=isP?PS.map(r=>r.p0):W[k].p0;const f=isP?PR.prov:PR.per_wilayah[k];const nm=isP?"Provinsi Jawa Tengah":W[k].nama;
-    $("#fcSub").innerHTML=`${esc(nm)}: P0 ${Y1} <b class="num">${fmt(vals[vals.length-1])}%</b> → perkiraan ${YN} <b class="num">${fmt(f.p0_pred)}%</b> (rentang 80%: <span class="num">${fmt(f.lo)}–${fmt(f.hi)}%</span>).`;
+    $("#fcSub").innerHTML=`${esc(nm)}: P0 ${Y1} <b class="num">${fmt(vals[vals.length-1])}%</b> → perkiraan ${YN} <b class="num">${fmt(f.p0_pred)}%</b> (rentang 80%: <span class="num">${fmt(f.lo)}–${fmt(f.hi)}%</span>). Skenario tren: <span class="num">${fmt(f.tren)}%</span>.`;
     lineChart($("#chFc"),{series:[{vals,color:"var(--ink)",name:nm,w:2.2}],h:280,label:`Riwayat dan perkiraan P0 ${nm}`,fcast:{year:YN,val:f.p0_pred,lo:f.lo,hi:f.hi,last:vals[vals.length-1]}})};
   sel.onchange=draw;draw();
-  const cols=[{k:"nama",t:"Wilayah"},{k:"now",t:"P0 "+Y1,r:1,f:v=>fmt(v)},{k:"pred",t:"Perkiraan "+YN,r:1,f:v=>fmt(v)},{k:"lo",t:"Batas bawah",r:1,f:v=>fmt(v)},{k:"hi",t:"Batas atas",r:1,f:v=>fmt(v)},{k:"d",t:"Δ poin",r:1,f:v=>sgn(v)}];
-  const data=KODES.map(k=>{const f=PR.per_wilayah[k];return{nama:W[k].nama,now:p0(k,Y1),pred:f.p0_pred,lo:f.lo,hi:f.hi,d:f.p0_pred-p0(k,Y1)}});
+  const cols=[{k:"nama",t:"Wilayah"},{k:"now",t:"P0 "+Y1,r:1,f:v=>fmt(v)},{k:"pred",t:"Perkiraan "+YN,r:1,f:v=>fmt(v)},{k:"lo",t:"Batas bawah",r:1,f:v=>fmt(v)},{k:"hi",t:"Batas atas",r:1,f:v=>fmt(v)},{k:"tren",t:"Skenario tren",r:1,f:v=>fmt(v)},{k:"d",t:"Δ tren",r:1,f:v=>sgn(v)}];
+  const data=KODES.map(k=>{const f=PR.per_wilayah[k];return{nama:W[k].nama,now:p0(k,Y1),pred:f.p0_pred,lo:f.lo,hi:f.hi,tren:f.tren,d:f.tren-p0(k,Y1)}});
   sortableTable($("#tblFc"),cols,data,"pred",-1,"Perkiraan P0 semua wilayah "+YN);
 }
 
@@ -761,12 +768,14 @@ function renderPresOut(){const S=scores(),bud=Math.max(0,+$("#budget").value||0)
     const data=S.map((s,i)=>{const o={pos:i+1,nama:W[s.k].nama,sc:s.sc,alloc:s.alloc};Object.keys(IND).forEach(c=>o["c_"+c]=s.comp[c]);return o});
     host.innerHTML='<div class="tbl-wrap" id="tblPres"></div><p class="note">Kolom indikator = skor ternormalisasi 0–1 (1 = paling butuh perhatian).</p>';sortableTable($("#tblPres"),cols,data,"sc",-1,"Skor prioritas 35 wilayah")}}
 function renderPres(){renderPresWeights();renderPresOut();
+  const U=PK.uji,ui=U["indeks prioritas (bobot awal)"],up=U["10 P0 tertinggi tahun ini"];$("#ujiTh").textContent=PK.uji_tahun.join("–")+" (dicocokkan dengan angka BPS tahun berikutnya)";
+  $("#ujiPres").innerHTML=`indeks dengan bobot awal menjangkau rata-rata <b class="num">${fmt(ui.cakupan,1)}%</b> penduduk miskin tahun berikutnya, dibanding <span class="num">${fmt(up.cakupan,1)}%</span> bila hanya memilih 10 P0 tertinggi; sebaliknya indeks hanya menangkap <span class="num">${fmt(ui.tertangkap,2)}</span> dari 10 wilayah P0 tertinggi (cara sederhana: <span class="num">${fmt(up.tertangkap,0)}</span>).`;
   $("#wReset").onclick=()=>{wts={...PK.bobot_awal};renderPresWeights();renderPresOut()};
   $("#budget").oninput=renderPresOut;
   $$("#segPres button").forEach(b=>b.onclick=()=>{presView=b.dataset.v;$$("#segPres button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderPresOut()})}
 
 /* ================= DATA ================= */
-function renderData(){const files=[
+function renderData(){$("#tglBangun").textContent=D.dibangun;const files=[
   {f:"kemiskinan_kabkota_2010_2026.csv",d:"Garis kemiskinan, jumlah & persentase penduduk miskin. 612 baris (36 wilayah × 17 tahun)."},
   {f:"tpt_kabkota.csv",d:"Tingkat pengangguran terbuka (Agustus). 540 baris, 2010–2025 tanpa 2016."},
   {f:"rls_kabkota.csv",d:"Rata-rata lama sekolah. 252 baris, 2020–2026."}];

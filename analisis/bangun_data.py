@@ -1,26 +1,34 @@
 """
 bangun_data.py — Lentera Jateng
-Membaca data BPS di data/bersih/ dan peta di data/peta/, menghitung empat lapis analitik,
-lalu menulis dasbor/data.json (dipakai dasbor/index.html).
+Membaca database lentera.duckdb (hasil etl/muat.py, model/prediksi.py, preskriptif/prioritas.py)
+dan peta di data/peta/, lalu menulis dasbor/data.json (dipakai dasbor/index.html).
+Semua angka dasbor berasal dari query ke database; tidak ada angka yang diketik di sini.
 
-Jalankan dari akar repo:  python3 analisis/bangun_data.py
-Butuh: pandas, numpy, scipy.
+Jalankan dari akar repo (atau cukup: python jalankan_semua.py):  python analisis/bangun_data.py
+Butuh: pandas, numpy, scipy, duckdb.
 """
 import json
+import sys
 from pathlib import Path
 
+import duckdb
 import numpy as np
 import pandas as pd
 from scipy import stats
 
 AKAR = Path(__file__).resolve().parents[1]
-BERSIH = AKAR / "data" / "bersih"
-KELUAR = AKAR / "dasbor" / "data.json"
+sys.path.insert(0, str(AKAR))
+from preskriptif.prioritas import ARAH, BOBOT  # noqa: E402  (bobot awal yang sama dengan skrip preskriptif)
 
-pov = pd.read_csv(BERSIH / "kemiskinan_kabkota_2010_2026.csv", dtype={"kode": str})
-tpt = pd.read_csv(BERSIH / "tpt_kabkota.csv", dtype={"kode": str})
-rls = pd.read_csv(BERSIH / "rls_kabkota.csv", dtype={"kode": str})
-peta = json.loads((AKAR / "data" / "peta" / "jateng_kabkota.geojson").read_text())
+KELUAR = AKAR / "dasbor" / "data.json"
+con = duckdb.connect(str(AKAR / "lentera.duckdb"), read_only=True)
+q = lambda sql: con.execute(sql).df()
+
+pov = q("""SELECT k.tahun, k.kode, w.nama AS wilayah, k.garis_kemiskinan, k.jumlah_miskin_ribu, k.p0
+           FROM kemiskinan k JOIN wilayah w USING (kode) ORDER BY k.tahun, k.kode""")
+tpt = q("SELECT tahun, kode, tpt FROM tpt ORDER BY tahun, kode")
+rls = q("SELECT tahun, kode, rls FROM rls ORDER BY tahun, kode")
+peta = json.loads((AKAR / "data" / "peta" / "jateng_kabkota.geojson").read_text(encoding="utf-8"))
 
 PROV = "3300"
 TAHUN_AKHIR = int(pov.tahun.max())  # 2026
@@ -113,80 +121,44 @@ diagnostik = {
 }
 
 # ---------------------------------------------------------------- 3. PREDIKTIF
-# Backtest rolling-origin, satu langkah ke depan. Asal 2016..2025 -> target 2017..2026.
-
-
-def m_naif(s):            # nilai tahun ini dipakai untuk tahun depan
-    return s[-1]
-
-
-def m_drift5(s):          # tambah rata-rata perubahan 5 tahun terakhir
-    return s[-1] + np.mean(np.diff(s[-6:]))
-
-
-def m_redam(s):           # perubahan rata-rata 3 tahun, diredam separuh
-    return s[-1] + 0.5 * np.mean(np.diff(s[-4:]))
-
-
-def m_loglin(s):          # tren log-linear 8 tahun terakhir
-    w = np.array(s[-8:])
-    tt = np.arange(len(w))
-    b, a = np.polyfit(tt, np.log(w), 1)
-    return float(np.exp(a + b * len(w)))
-
-
-MODEL = {"naif": m_naif, "drift5": m_drift5, "redam": m_redam, "loglin": m_loglin}
-LABEL = {"naif": "Naif (nilai terakhir)", "drift5": "Drift 5 tahun",
-         "redam": "Drift teredam 3 tahun", "loglin": "Tren log-linear 8 tahun"}
-err = {m: [] for m in MODEL}
-for k in kodes:
-    s_all = P.loc[k].to_numpy()
-    for i, t in enumerate(tahun):
-        if t < 2017:
-            continue
-        hist = s_all[:i]
-        for m, f in MODEL.items():
-            err[m].append({"kode": k, "tahun": t, "e": float(f(hist) - s_all[i])})
-mae = {m: r2(np.mean([abs(e["e"]) for e in v]), 3) for m, v in err.items()}
-mae_noncovid = {m: r2(np.mean([abs(e["e"]) for e in v if e["tahun"] not in (2020, 2021)]), 3)
-                for m, v in err.items()}
-mae_tahun = {m: {t: r2(np.mean([abs(e["e"]) for e in v if e["tahun"] == t]), 3)
-                 for t in range(2017, y1 + 1)} for m, v in err.items()}
-terbaik = min(mae, key=mae.get)
-res = np.array([e["e"] for e in err[terbaik]])
-q_lo, q_hi = np.quantile(res, [0.1, 0.9])   # galat = prediksi - aktual
-cakupan = float(np.mean((res - q_lo >= 0) & (res - q_hi <= 0)))
-pred = {}
-for k in kodes:
-    s_all = P.loc[k].to_numpy()
-    f = MODEL[terbaik](s_all)
-    pred[k] = {"p0_pred": r2(f), "lo": r2(f - q_hi), "hi": r2(f - q_lo),
-               "naif": r2(s_all[-1])}
-prov_s = prov.p0.to_numpy()
-pf = MODEL[terbaik](prov_s)
+# Dari tabel model/prediksi.py: pemisahan latih 2017–2022 / uji 2023–2026, model dipilih dari MAE latih.
+ring = q("SELECT * FROM model_ringkas").set_index("model")
+meta = q("SELECT * FROM model_meta").iloc[0]
+terbaik = str(meta.terpilih)
+gal = q("SELECT model, tahun, bagian, abs(galat) AS a FROM model_galat")
+mae_tahun = {m: {int(t): r2(v, 3) for t, v in d.groupby("tahun").a.mean().items()} for m, d in gal.groupby("model")}
+pr_tab = q("SELECT * FROM prediksi").set_index("kode")
+pred = {k: {"p0_pred": r2(pr_tab.loc[k, "p0_pred"]), "lo": r2(pr_tab.loc[k, "lo"]), "hi": r2(pr_tab.loc[k, "hi"]),
+            "naif": r2(pr_tab.loc[k, "naif"]), "tren": r2(pr_tab.loc[k, "skenario_tren"])} for k in kodes}
+pw = q("SELECT * FROM model_per_wilayah")
 prediktif = {
-    "target": y1 + 1, "model_terpilih": terbaik, "label": LABEL,
-    "mae": mae, "mae_noncovid": mae_noncovid, "mae_tahun": mae_tahun,
-    "n_uji": len(err[terbaik]),
-    "perbaikan_vs_naif_persen": r2(100 * (1 - mae[terbaik] / mae["naif"]), 1),
-    "interval": {"q10": r2(q_lo, 3), "q90": r2(q_hi, 3), "cakupan_backtest": r2(cakupan, 3)},
+    "target": y1 + 1, "model_terpilih": terbaik, "label": ring["label"].to_dict(),
+    "urutan": list(ring.index),
+    "mae": {m: r2(v, 3) for m, v in ring.mae_uji.items()},          # MAE data uji
+    "mae_latih": {m: r2(v, 3) for m, v in ring.mae_latih.items()},
+    "mae_tahun": mae_tahun,
+    "terbaik_uji": ring.mae_uji.idxmin(),
+    "menang_vs_naif": {m: int((pw["mae_" + m] < pw.mae_naif).sum()) for m in ring.index if m != "naif"},
+    "n_latih": int((gal.bagian == "latih").sum() / len(ring)), "n_uji": int((gal.bagian == "uji").sum() / len(ring)),
+    "latih": [int(meta.latih_dari), int(meta.latih_sampai)], "uji": [int(meta.uji_dari), int(meta.uji_sampai)],
+    "interval": {"q10": r2(meta.q10, 3), "q90": r2(meta.q90, 3), "cakupan_uji": r2(meta.cakupan_uji, 3)},
     "per_wilayah": pred,
-    "prov": {"p0_pred": r2(pf), "lo": r2(pf - q_hi), "hi": r2(pf - q_lo)},
+    "prov": {"p0_pred": r2(pr_tab.loc["3300", "p0_pred"]), "lo": r2(pr_tab.loc["3300", "lo"]),
+             "hi": r2(pr_tab.loc["3300", "hi"]), "tren": r2(pr_tab.loc["3300", "skenario_tren"])},
 }
 
 # ---------------------------------------------------------------- 4. PRESKRIPTIF
-# Bahan indeks prioritas; bobotnya diatur pengguna di dasbor (default di bawah).
-laju = (P[y1] - P[y1 - 5]) / 5            # perubahan rata-rata per tahun 2021->2026 (negatif = turun)
-bahan = pd.DataFrame({
-    "p0": P[y1], "jumlah": J[y1], "laju": laju,
-    "pred": pd.Series({k: pred[k]["p0_pred"] for k in kodes}),
-    "rls": R[y1], "tpt": T[2025],
-})
+# Bahan indeks dari tabel saran_prioritas (preskriptif/prioritas.py); bobotnya diatur pengguna di dasbor.
+sp = q("SELECT * FROM saran_prioritas").set_index("kode")
+up = q("SELECT * FROM uji_preskriptif")
+tpt_th = int(con.execute("SELECT MAX(tahun) FROM tpt").fetchone()[0])
 preskriptif = {
-    "bahan": {k: {c: r2(bahan.loc[k, c], 3) for c in bahan.columns} for k in kodes},
-    "arah": {"p0": 1, "jumlah": 1, "laju": 1, "pred": 1, "rls": -1, "tpt": 1},
-    "bobot_awal": {"p0": 30, "jumlah": 25, "laju": 15, "pred": 10, "rls": 10, "tpt": 10},
-    "tahun": {"p0": y1, "jumlah": y1, "laju": f"{y1-5}–{y1}", "pred": y1 + 1, "rls": y1, "tpt": 2025},
+    "bahan": {k: {c: r2(sp.loc[k, c], 3) for c in BOBOT} for k in kodes},
+    "arah": ARAH, "bobot_awal": BOBOT,
+    "tahun": {"p0": y1, "jumlah": y1, "laju": f"{y1-5}–{y1}", "pred": y1 + 1, "rls": y1, "tpt": tpt_th},
+    "uji": {a: {"cakupan": r2(d.cakupan_penduduk_miskin_persen.mean(), 1),
+                "tertangkap": r2(d.tertangkap_10_p0_tertinggi.mean(), 2)} for a, d in up.groupby("aturan")},
+    "uji_tahun": [int(up.tahun_asal.min()), int(up.tahun_asal.max())],
 }
 
 # ---------------------------------------------------------------- wilayah & seri
@@ -197,7 +169,7 @@ wilayah = {k: {"nama": nama[k], "jenis": jenis[k],
                "rls": {int(t): r2(v) for t, v in R.loc[k].dropna().items()}} for k in kodes}
 
 out = {
-    "dibangun": pd.Timestamp.today().strftime("%Y-%m-%d"),
+    "dibangun": pd.Timestamp.today().strftime("%Y-%m-%d"), "sumber": "lentera.duckdb",
     "tahun": tahun, "wilayah": wilayah, "peta": peta,
     "deskriptif": deskriptif, "diagnostik": diagnostik,
     "prediktif": prediktif, "preskriptif": preskriptif,
@@ -205,8 +177,9 @@ out = {
 KELUAR.parent.mkdir(exist_ok=True)
 KELUAR.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
 print("tulis", KELUAR, KELUAR.stat().st_size, "byte")
-print("MAE:", mae, "| non-COVID:", mae_noncovid, "| terpilih:", terbaik)
-print("interval", prediktif["interval"], "prov 2027", prediktif["prov"])
+print("MAE uji:", prediktif["mae"], "| latih:", prediktif["mae_latih"], "| terpilih:", terbaik)
+print("interval", prediktif["interval"], "prov", prediktif["prov"])
+print("uji preskriptif", preskriptif["uji"])
 print("kor", {k: (v["r"], v["p"]) for k, v in diagnostik["kor"].items()})
 print("ols", diagnostik["ols"])
 print("syok r", diagnostik["syok"]["r"], diagnostik["syok"]["p"], "naik", diagnostik["syok"]["naik_p0"])
