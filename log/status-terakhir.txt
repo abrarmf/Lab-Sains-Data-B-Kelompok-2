@@ -1,1 +1,1 @@
-OK, tidak ada data baru; database, model, dan dasbor dibangun ulang
+PERINGATAN: gagal mengambil tabel BPS kemiskinan (HTTPError: HTTP Error 403: Forbidden); gagal mengambil tabel BPS tpt (HTTPError: HTTP Error 403: Forbidden); gagal mengambil tabel BPS rls (HTTPError: HTTP Error 403: Forbidden). Data tidak dimuat.
