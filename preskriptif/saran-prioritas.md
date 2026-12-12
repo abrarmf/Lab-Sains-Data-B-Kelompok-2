@@ -18,16 +18,16 @@ Catatan: model prediktif yang terpilih adalah pembanding naif (lihat `model/hasi
 |---|---|---|---|---|---|---|
 | 1 | Kabupaten Brebes | 89,5 | 13,89 | 252,88 | 12,2% | Graduasi & pemberdayaan ekonomi; Perluas cakupan perlindungan sosial |
 | 2 | Kabupaten Pemalang | 74,7 | 13,00 | 169,23 | 6,8% | Graduasi & pemberdayaan ekonomi; Perluas cakupan perlindungan sosial |
-| 3 | Kabupaten Banjarnegara | 68,9 | 13,04 | 122,83 | 4,6% | Graduasi & pemberdayaan ekonomi; Pendidikan & keterampilan dewasa |
-| 4 | Kabupaten Banyumas | 66,0 | 10,58 | 186,10 | 6,6% | Graduasi & pemberdayaan ekonomi; Perluas cakupan perlindungan sosial |
-| 5 | Kabupaten Kebumen | 64,9 | 13,21 | 158,08 | 5,5% | Graduasi & pemberdayaan ekonomi; Perluas cakupan perlindungan sosial |
-| 6 | Kabupaten Cilacap | 63,9 | 9,24 | 161,65 | 5,6% | Perluas cakupan perlindungan sosial; Evaluasi program (penurunan lambat) |
-| 7 | Kabupaten Purbalingga | 62,4 | 12,45 | 121,71 | 4,1% | Graduasi & pemberdayaan ekonomi; Pendidikan & keterampilan dewasa |
-| 8 | Kabupaten Grobogan | 59,7 | 10,36 | 144,63 | 4,6% | Graduasi & pemberdayaan ekonomi; Evaluasi program (penurunan lambat) |
-| 9 | Kabupaten Wonosobo | 59,6 | 13,12 | 104,67 | 3,4% | Graduasi & pemberdayaan ekonomi; Pendidikan & keterampilan dewasa |
+| 3 | Kabupaten Banjarnegara | 69,0 | 13,04 | 122,83 | 4,6% | Graduasi & pemberdayaan ekonomi; Pendidikan & keterampilan dewasa |
+| 4 | Kabupaten Banyumas | 65,9 | 10,58 | 186,10 | 6,6% | Graduasi & pemberdayaan ekonomi; Perluas cakupan perlindungan sosial |
+| 5 | Kabupaten Kebumen | 65,1 | 13,21 | 158,08 | 5,5% | Graduasi & pemberdayaan ekonomi; Perluas cakupan perlindungan sosial |
+| 6 | Kabupaten Cilacap | 64,0 | 9,24 | 161,65 | 5,6% | Perluas cakupan perlindungan sosial; Evaluasi program (penurunan lambat) |
+| 7 | Kabupaten Purbalingga | 62,5 | 12,45 | 121,71 | 4,1% | Graduasi & pemberdayaan ekonomi; Pendidikan & keterampilan dewasa |
+| 8 | Kabupaten Wonosobo | 59,8 | 13,12 | 104,67 | 3,4% | Graduasi & pemberdayaan ekonomi; Pendidikan & keterampilan dewasa |
+| 9 | Kabupaten Grobogan | 59,6 | 10,36 | 144,63 | 4,6% | Graduasi & pemberdayaan ekonomi; Evaluasi program (penurunan lambat) |
 | 10 | Kabupaten Rembang | 59,3 | 12,83 | 84,50 | 2,7% | Graduasi & pemberdayaan ekonomi; Pendidikan & keterampilan dewasa |
 
-Sepuluh wilayah ini memuat **45,8%** penduduk miskin kab/kota dan menerima **55,9%** pagu bila pembagian di atas dipakai.
+Sepuluh wilayah ini memuat **45,8%** penduduk miskin kab/kota dan menerima **56,0%** pagu bila pembagian di atas dipakai.
 
 ## Uji aturan pada masa lalu
 
