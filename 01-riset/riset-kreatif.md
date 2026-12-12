@@ -1,6 +1,6 @@
 # Riset kreatif: alat yang sudah ada untuk keputusan serupa
 
-Penanggung jawab: Muhammad Dezra Aria · 6 Des 2026. Hanya alat yang **sudah dibuka** yang dicatat.
+Penanggung jawab: Muhammad Dezra Aria · 6 Des 2026 · direview: Abrar, Dezra, Samuel. Hanya alat yang **sudah dibuka** yang dicatat.
 
 | Temuan | Pembuat | Pertanyaan yang bisa dijawab | Yang tidak bisa | Bukti |
 |---|---|---|---|---|

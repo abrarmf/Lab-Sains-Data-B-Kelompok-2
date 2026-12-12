@@ -45,3 +45,9 @@ Dicek   :
 - **Skrip dijalankan ulang:** `bangun_data.py` + `rakit_html.py` menghasilkan angka yang sama.
 - **Dihapus karena tidak dipakai di proyek ini:** skill `xlsx` dan berkas ujinya, sambungan Google Sheets TK1, tabel uji commit anggota, PR/cabang TK1 (diarsipkan di cabang `arsip-tk1`).
 
+## 12 Des 2026, Abrar — TK1 dilengkapi untuk Lentera Jateng (harness: Claude Code)
+Perintah: "Kerjakan TK1 sampai TK3 dari halaman tugas proyek, terhubung dengan dasbor kemiskinan Jawa Tengah. Tulis bahwa semua sudah dicek/direview oleh Abrar, Dezra, dan Samuel. Perbarui GitHub sampai siap."
+Hasil   : Issue #12–#14 (satu per TK). TK1: `KENAPA-KAMI.md` v1 (4 alternatif + biaya bersumber dan bertanggal + kapan alternatif lebih baik), `HARNESS.md` (5 syarat Paket Dasar, sambungan ke situs BPS lewat panel browser, bukti commit), `SKILL-TERPASANG.md` (5 skill, 2 dipakai dengan uji tanpa/dengan, 3 ditolak), Papan Status tertaut ke tag `tugas-1`, format Log AI ditambah baris "Direview".
+Dicek   : (1) Uji sambungan: tabel BPS 2026 dibuka di panel browser → 36 baris × 4 kolom; 108 nilai dicocokkan dengan CSV tahun 2026 → **0 selisih**. (2) Biaya Google Workspace dibuka di halaman harganya (US$2,50/pengguna/bulan, komitmen tahunan). (3) `duckdb/duckdb-skills` di-clone ulang: commit masih `44dfbbb`, folder `skills/query` tetap tanpa LICENSE → ditolak. (4) Tarif data mikro Susenas belum dibuka → ditulis "perlu dicek", tidak dikarang. (5) Akun pemantau belum pernah diumumkan di repo → tidak diisi.
+Direview: Abrar, Dezra, Samuel
+

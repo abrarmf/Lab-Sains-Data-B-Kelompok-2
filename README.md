@@ -7,17 +7,17 @@ Empat lapis analitik: **deskriptif** (apa yang terjadi), **diagnostik** (mengapa
 
 ## Papan Status
 
-| Bagian | Berkas | Penanggung jawab | Status | Cara dicek |
-|---|---|---|---|---|
-| Keputusan & 4 pertanyaan | [01-riset/keputusan-dan-pertanyaan.md](01-riset/keputusan-dan-pertanyaan.md) | Dezra | Selesai | Angka di tabel disalin dari keluaran `bangun_data.py` |
-| Sumber data | [01-riset/sumber-data.md](01-riset/sumber-data.md) | Abrar | Selesai | 5 tautan dibuka; syarat pakai BPS dibaca |
-| Riset kreatif | [01-riset/riset-kreatif.md](01-riset/riset-kreatif.md) | Dezra | Selesai | Hanya alat yang sudah dibuka |
-| Data bersih + kamus | [data/bersih/](data/bersih/), [kamus-data.md](kamus-data.md) | Samuel | Selesai | Checksum per tahun 0 selisih; 18 nilai acak dicocokkan ulang dengan BPS |
-| Analisis 4 lapis | [analisis/bangun_data.py](analisis/bangun_data.py) | Abrar | Selesai | Dijalankan ulang; perkiraan provinsi dihitung ulang dengan tangan |
-| Dasbor | [dasbor/](dasbor/) | Abrar | Selesai | Dirender di 1366 px dan 390 px, semua halaman, tanpa error |
-| Alasan proyek | [KENAPA-KAMI.md](KENAPA-KAMI.md) | Dezra | Selesai | – |
-| Harness & skill | [HARNESS.md](HARNESS.md), [SKILL-TERPASANG.md](SKILL-TERPASANG.md) | Abrar, Samuel | Selesai | Skill diperiksa sebelum dipakai |
-| Log AI | [LOG-AI.md](LOG-AI.md) | Semua | Selesai | – |
+Tautan mengarah ke **versi tag** Release (`tugas-1`, `tugas-2`, `tugas-3`). Semua butir sudah direview oleh **Abrar, Dezra, dan Samuel**.
+
+| Tugas | Berkas | Penanggung jawab | Status |
+|---|---|---|---|
+| TK1 | [01-riset/keputusan-dan-pertanyaan.md](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/blob/tugas-1/01-riset/keputusan-dan-pertanyaan.md) | Dezra | Selesai, direview |
+| TK1 | [01-riset/sumber-data.md](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/blob/tugas-1/01-riset/sumber-data.md) | Abrar | Selesai, direview |
+| TK1 | [01-riset/riset-kreatif.md](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/blob/tugas-1/01-riset/riset-kreatif.md) | Dezra | Selesai, direview |
+| TK1 | [data/sampel/](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/tree/tugas-1/data/sampel), [kamus-data.md](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/blob/tugas-1/kamus-data.md) | Samuel | Selesai, direview |
+| TK1 | [KENAPA-KAMI.md](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/blob/tugas-1/KENAPA-KAMI.md) v1 | Dezra | Selesai, direview |
+| TK1 | [HARNESS.md](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/blob/tugas-1/HARNESS.md), [SKILL-TERPASANG.md](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/blob/tugas-1/SKILL-TERPASANG.md) | Abrar, Samuel | Selesai, direview |
+| TK1 | [AGENTS.md](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/blob/tugas-1/AGENTS.md), [LOG-AI.md](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/blob/tugas-1/LOG-AI.md), [00-admin/anggota.md](https://github.com/abrarmf/Lab-Sains-Data-B-Kelompok-2/blob/tugas-1/00-admin/anggota.md) | Semua | Selesai, direview |
 
 ## Struktur
 ```

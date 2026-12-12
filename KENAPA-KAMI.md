@@ -1,24 +1,32 @@
-# KENAPA KAMI (v2 — Lentera Jateng)
+# KENAPA KAMI — Lentera Jateng
 
-Penanggung jawab: Muhammad Dezra Aria · 6 Des 2026 · v1 (proyek harga bumbu) ada di cabang `arsip-tk1`
+Penanggung jawab: Muhammad Dezra Aria · v1 (TK1) 12 Des 2026 · direview: Abrar, Dezra, Samuel
+Versi proyek lama (harga bumbu) ada di cabang `arsip-tk1`.
+
+**Pertanyaan v1:** mengapa perlu sistem database kelompok, padahal tabel BPS, spreadsheet, dan portal data pemerintah sudah ada?
 
 ## Masalah
-Angka kemiskinan kabupaten/kota sudah dipublikasikan BPS setiap tahun, tetapi dalam bentuk tabel per tahun. Untuk menjawab "wilayah mana yang didahulukan tahun depan?", perencana harus menggabungkan sendiri belasan tabel, mencari faktor pendamping di tabel lain, dan menebak arah tahun berikutnya.
+Angka kemiskinan kabupaten/kota dirilis BPS setiap tahun, tetapi dalam bentuk tabel per tahun. Untuk menjawab "10 wilayah mana yang didahulukan tahun depan, dan arah programnya apa?", tim perencana harus menggabungkan sendiri 17 tabel kemiskinan, mencari faktor pendamping (pengangguran, lama sekolah) di tabel lain, lalu menebak arah tahun berikutnya.
 
-## Yang kami buat
-Satu dasbor yang menggabungkan 17 tahun data kemiskinan, TPT, dan RLS untuk 35 kab/kota, lalu menjawab empat pertanyaan (deskriptif → preskriptif). Semua angka dihitung skrip yang bisa dijalankan ulang, dan setiap halaman menjelaskan cara analisisnya.
+## Alternatif yang sudah ada
 
-## Alternatif dan kapan alternatif lebih baik
+| Alternatif | Biaya (sumber, tanggal cek) | Kelebihan | Kelemahan dan celah |
+|---|---|---|---|
+| **Tetap manual**: buka tabel dinamis BPS per tahun, salin angka ke catatan rapat | Rp0. Tabel BPS bebas dipakai dengan menyebut sumber ([Syarat dan Ketentuan BPS](https://jateng.bps.go.id/id/term-of-use), dibaca 6 Des 2026) | Resmi, selalu terbaru, tidak perlu alat baru | Satu tahun per tampilan; tren 17 tahun harus disalin 17 kali; tidak ada peta, faktor pendamping, perkiraan, atau urutan prioritas. Saat kami mencoba sendiri, tabel 2026 harus dibuka lewat pilihan tahun dan angkanya memakai desimal koma (`9,21`) sehingga perlu diubah sebelum dihitung |
+| **Spreadsheet buatan sendiri** (Google Sheets / Excel) | Rp0 dengan akun Google pribadi; paket kantor Google Workspace mulai US$2,50 per pengguna per bulan dengan komitmen tahunan ([workspace.google.com/pricing](https://workspace.google.com/pricing?hl=id), dicek 12 Des 2026) | Fleksibel, sudah akrab bagi perencana | Data disalin tangan (rawan salah salin); rumus harus diperbaiki tiap tahun bertambah; tidak ada uji model terhadap tebakan naif; tidak ada saran prioritas |
+| **Satu Data Jawa Tengah** ([data.jatengprov.go.id](https://data.jatengprov.go.id)) | Rp0, portal publik pemerintah (dibuka 6 Des 2026) | Banyak berkas dari tiap pemda | Pencarian "penduduk miskin" memberi 333 dataset, kebanyakan XLSX per kabupaten per tahun dengan format berbeda (mis. Brebes 2017). Perlu dirapikan dulu sebelum bisa dibandingkan; tidak ada analisis |
+| **Data mikro Susenas / data penerima bantuan** | Perlu permohonan resmi ke BPS/Kemensos; tarifnya **perlu dicek** | Sampai tingkat rumah tangga | Data sensitif, tidak publik, butuh izin dan keahlian khusus |
 
-| Alternatif | Biaya | Kelebihan | Celah | Kapan alternatif lebih baik |
-|---|---|---|---|---|
-| Tabel BPS langsung | Gratis | Resmi, selalu terbaru | Satu tahun per tampilan; tanpa tren, peta, perkiraan, prioritas | Bila hanya butuh angka satu wilayah satu tahun |
-| Excel/Sheets buatan sendiri | Gratis, butuh waktu menyalin | Fleksibel, akrab | Rawan salah salin; tidak ada uji model; sulit dibagikan dalam bentuk interaktif | Bila tim sudah punya templat sendiri dan tidak butuh peta/model |
-| Data mikro Susenas / data penerima bantuan | Perlu izin dan pengolahan khusus | Sampai tingkat rumah tangga, bisa mengukur sasaran program | Data sensitif, tidak publik | **Selalu lebih baik untuk menentukan sasaran rumah tangga.** Lentera Jateng hanya untuk prioritas wilayah |
-| Model statistik lebih canggih (regresi panel, small area estimation) | Butuh keahlian | Bisa lebih akurat dan menghitung ketidakpastian | Lebih sulit dijelaskan dan diaudit kelompok | Bila ada data tambahan dan ahli statistik |
+Catatan: tidak ada ulasan pengguna publik untuk tabel BPS atau Satu Data, jadi celah di atas berasal dari mencoba sendiri (lihat `01-riset/riset-kreatif.md`).
+
+## Alasan kami dibuat
+Satu database yang menggabungkan 17 tahun kemiskinan + pengangguran (TPT) + lama sekolah (RLS) untuk 35 kab/kota, lalu menjawab empat pertanyaan di `01-riset/keputusan-dan-pertanyaan.md` dalam satu dasbor. Bukti awal kebutuhannya: menyusun tren 2010–2026 saja butuh 17 kali membuka tabel BPS (`01-riset/sumber-data.md`), dan tidak satu pun alternatif di atas memberi urutan prioritas wilayah.
+
+## Kapan alternatif lebih baik
+- **Tabel BPS langsung** lebih baik bila yang dibutuhkan hanya angka satu wilayah untuk satu tahun.
+- **Spreadsheet sendiri** lebih baik bila tim sudah punya templat dan tidak membutuhkan peta, model, atau urutan prioritas.
+- **Data mikro Susenas / penerima bantuan** selalu lebih baik untuk menentukan **rumah tangga** sasaran. Lentera Jateng hanya untuk prioritas **wilayah**.
 
 ## Celah yang kami akui
-- P0 kab/kota punya galat sampel; perubahan kecil bisa bukan perubahan nyata.
-- Model prediktif hanya 3,2% lebih akurat daripada tebakan naif. Lapis prediktif berguna sebagai pengingat arah, bukan angka pasti.
-- Bobot indeks prioritas adalah pilihan nilai. Kami menyediakan slider, bukan satu jawaban "benar".
+- P0 kab/kota berasal dari survei sampel; perubahan kecil (di bawah ±0,5 poin) bisa bukan perubahan nyata.
 - Peta memakai batas GADM yang lebih tua; cukup untuk visualisasi, bukan peta resmi.

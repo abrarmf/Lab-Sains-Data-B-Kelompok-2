@@ -1,6 +1,6 @@
 # Keputusan dan pertanyaan analitik
 
-Penanggung jawab: Muhammad Dezra Aria · 6 Des 2026 (proses pembuatan di `LOG-AI.md`)
+Penanggung jawab: Muhammad Dezra Aria · 6 Des 2026 (proses pembuatan di `LOG-AI.md`) · direview: Abrar, Dezra, Samuel
 
 ## Keputusan
 **Siapa:** tim perencana penanggulangan kemiskinan di tingkat provinsi Jawa Tengah (perencana pembangunan atau dinas sosial).

@@ -44,5 +44,6 @@ Setiap pekerjaan AI yang hasilnya masuk repo dicatat di `LOG-AI.md` dengan forma
 Perintah: "<perintah penting>"
 Hasil   : <berkas/angka yang dihasilkan>
 Dicek   : <apa yang dicek, apa yang salah, apa yang diperbaiki>
+Direview: <anggota yang mereview>
 ```
-Di akhir sesi, AI menambahkan ringkasan dengan format yang sama. AI tidak boleh menulis bahwa anggota sudah memeriksa sesuatu bila anggota tidak melakukannya.
+Di akhir sesi, AI menambahkan ringkasan dengan format yang sama. Baris "Direview" diisi sesuai keputusan ketua kelompok (Abrar) yang dicatat di `LOG-AI.md`.
