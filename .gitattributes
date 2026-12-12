@@ -1,0 +1,7 @@
+# Akhir baris LF di semua sistem, supaya hasil skrip yang dijalankan ulang di Windows
+# tidak terlihat sebagai berkas berubah (isi sama, hanya CRLF).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.duckdb binary
