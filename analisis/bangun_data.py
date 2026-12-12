@@ -1,7 +1,8 @@
 """
 bangun_data.py — Lentera Jateng
-Membaca database lentera.duckdb (hasil etl/muat.py, model/prediksi.py, preskriptif/prioritas.py)
-dan peta di data/peta/, lalu menulis dasbor/data.json (dipakai dasbor/index.html).
+Membaca database lentera.duckdb (hasil etl/muat.py, model/prediksi.py, model/evaluasi_ulang.py,
+preskriptif/prioritas.py), peta di data/peta/, dan log/pembaruan.csv (log pembaruan terjadwal),
+lalu menulis dasbor/data.json (dipakai dasbor/index.html).
 Semua angka dasbor berasal dari query ke database; tidak ada angka yang diketik di sini.
 
 Jalankan dari akar repo (atau cukup: python jalankan_semua.py):  python analisis/bangun_data.py
@@ -72,7 +73,7 @@ deskriptif = {
 }
 
 # ---------------------------------------------------------------- 2. DIAGNOSTIK
-TD = 2025  # tahun terakhir yang punya P0, TPT, dan RLS sekaligus
+TD = int(max(set(P.columns) & set(T.columns) & set(R.columns)))  # tahun terakhir yang punya P0, TPT, dan RLS sekaligus
 x = pd.DataFrame({"p0": P[TD], "rls": R[TD], "tpt": T[TD], "gk": G[TD] / 1000}).dropna()
 
 
@@ -146,6 +147,28 @@ prediktif = {
     "prov": {"p0_pred": r2(pr_tab.loc["3300", "p0_pred"]), "lo": r2(pr_tab.loc["3300", "lo"]),
              "hi": r2(pr_tab.loc["3300", "hi"]), "tren": r2(pr_tab.loc["3300", "skenario_tren"])},
 }
+# Evaluasi ulang (model/evaluasi_ulang.py): model aktif, MAE per tahun target, aturan tindak lanjut.
+akt = q("SELECT * FROM model_aktif").iloc[0]
+ev = q("SELECT * FROM evaluasi_ulang ORDER BY tahun_target")
+mt = q("SELECT * FROM mae_tahunan")
+prediktif.update({
+    "aktif": {"model": str(akt.model), "sejak": int(akt.dipakai_sejak_tahun_target), "model_tk3": str(akt.model_tk3),
+              "aturan_ditulis": str(akt.aturan_ditulis)},
+    "interval": {"q10": r2(akt.q10, 3), "q90": r2(akt.q90, 3), "cakupan_uji_tk3": r2(meta.cakupan_uji, 3)},
+    "mae_tahunan": {m: {int(t): r2(v, 3) for t, v in zip(d.tahun, d.mae)} for m, d in mt.groupby("model")},
+    "evaluasi_ulang": [{"tahun": int(r.tahun_target), "aktif": r.model_aktif, "mae_aktif": r2(r.mae_aktif, 3),
+                        "mae_naif": r2(r.mae_naif, 3), "hasil": r.aktif_vs_naif, "terbaik": r.model_terbaik_tahun_ini,
+                        "mae_terbaik": r2(r.mae_terbaik, 3), "tindakan": r.tindakan or ""} for r in ev.itertuples()],
+})
+
+# ---------------------------------------------------------------- LOG PEMBARUAN (etl/perbarui.py)
+f_log = AKAR / "log" / "pembaruan.csv"
+lg = pd.read_csv(f_log, dtype=str, keep_default_na=False) if f_log.exists() else pd.DataFrame()
+pembaruan = {"jumlah": int(len(lg)),
+             "peringatan": int(lg.status.str.startswith("PERINGATAN").sum()) if len(lg) else 0,
+             "baris": [{"waktu": r.waktu_wib, "pemicu": r.pemicu, "baru": int(r.baris_baru), "berubah": int(r.nilai_berubah),
+                        "mae": r.mae_model_aktif, "status": r.status, "tindakan": r.tindakan}
+                       for r in lg.iloc[::-1].head(12).itertuples()] if len(lg) else []}
 
 # ---------------------------------------------------------------- 4. PRESKRIPTIF
 # Bahan indeks dari tabel saran_prioritas (preskriptif/prioritas.py); bobotnya diatur pengguna di dasbor.
@@ -172,13 +195,14 @@ out = {
     "dibangun": pd.Timestamp.today().strftime("%Y-%m-%d"), "sumber": "lentera.duckdb",
     "tahun": tahun, "wilayah": wilayah, "peta": peta,
     "deskriptif": deskriptif, "diagnostik": diagnostik,
-    "prediktif": prediktif, "preskriptif": preskriptif,
+    "prediktif": prediktif, "preskriptif": preskriptif, "pembaruan": pembaruan,
 }
 KELUAR.parent.mkdir(exist_ok=True)
 KELUAR.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
 print("tulis", KELUAR, KELUAR.stat().st_size, "byte")
 print("MAE uji:", prediktif["mae"], "| latih:", prediktif["mae_latih"], "| terpilih:", terbaik)
-print("interval", prediktif["interval"], "prov", prediktif["prov"])
+print("interval", prediktif["interval"], "prov", prediktif["prov"], "| model aktif:", prediktif["aktif"])
+print("log pembaruan:", pembaruan["jumlah"], "baris,", pembaruan["peringatan"], "peringatan")
 print("uji preskriptif", preskriptif["uji"])
 print("kor", {k: (v["r"], v["p"]) for k, v in diagnostik["kor"].items()})
 print("ols", diagnostik["ols"])

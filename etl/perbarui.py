@@ -5,8 +5,11 @@ Dijalankan tiap Senin 06.00 WIB oleh GitHub Actions (.github/workflows/perbarui.
 atau manual:  python etl/perbarui.py
 
 Urutan:
- 1. AMBIL   tiga tabel BPS Provinsi Jawa Tengah (kemiskinan, TPT, RLS) langsung dari halaman tabelnya.
-            Halaman itu memuat angka tahun terbaru di dalam HTML, jadi tidak perlu kunci API.
+ 1. AMBIL   tiga tabel BPS Provinsi Jawa Tengah (kemiskinan, TPT, RLS), tahun terakhir di data/bersih/ dan tahun
+            sesudahnya. Bila variabel lingkungan BPS_KUNCI_API ada (GitHub: secret BPS_KUNCI_API), dipakai
+            WebAPI resmi BPS. Bila tidak, dibaca dari halaman tabel BPS (angka tahun terbaru tertanam di HTML);
+            cara ini berjalan dari laptop, tetapi dari server GitHub ditolak perlindungan bot situs BPS (403),
+            dan penolakan itu tidak diakali.
             Ditambah CSV yang ditaruh anggota di data/masuk/ (nama diawali kemiskinan_, tpt_, atau rls_).
  2. BANDING dengan data/bersih/: baris baru (pasangan tahun–wilayah yang belum ada) dan nilai yang berubah
             (revisi BPS). Baris yang sama persis diabaikan.
@@ -15,10 +18,14 @@ Urutan:
             lonjakan P0 > 3 poin baru 0, nilai kosong paling banyak 2% dari baris yang masuk,
             dan tahun baru harus lengkap 36 wilayah (35 kab/kota + provinsi).
             Bila batas dilanggar: BERHENTI, data/bersih/ tidak diubah, log mencatat PERINGATAN.
+            Gagal mengambil dari BPS juga dicatat sebagai PERINGATAN, tetapi data/masuk/ tetap diproses
+            dan sistem tetap dibangun ulang (tidak ada data yang rusak).
  4. MUAT    data gabungan ditulis ke data/bersih/, berkas data/masuk/ dipindah ke data/masuk/arsip/.
  5. BANGUN ULANG seluruh sistem (jalankan_semua.py): database, query, model, evaluasi ulang,
-            preskriptif, dasbor.
- 6. LOG     satu baris di log/pembaruan.csv dan log/pembaruan.md; status terakhir di log/status-terakhir.txt.
+            preskriptif, dasbor. Juga saat pemuatan dihentikan (dari data/bersih/ yang lama), supaya dasbor
+            tetap menampilkan status terakhir.
+ 6. LOG     satu baris di log/pembaruan.csv dan log/pembaruan.md; status terakhir di log/status-terakhir.txt;
+            lalu data dasbor dibangun sekali lagi supaya baris log ini ikut tampil.
 
 Pilihan:  --tanpa-unduh  tidak mengambil dari BPS (hanya data/masuk/), untuk uji tanpa internet.
 """
@@ -45,20 +52,21 @@ MASUK = AKAR / "data" / "masuk"
 LOG = AKAR / "log"
 WIB = timezone(timedelta(hours=7))
 UA = "Mozilla/5.0 (compatible; lentera-jateng-pembaruan/1.0)"
+WEBAPI = "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/3300/var/{var}/th/{th}/key/{kunci}/"
 BATAS_KOSONG = 0.02          # nilai kosong paling banyak 2% dari baris yang masuk
 
 # tabel → (berkas di data/bersih, kolom nilai, halaman BPS, peta turvar BPS → kolom)
 TABEL = {
     "kemiskinan": dict(
-        berkas=CSV["stg_kemiskinan"], nilai=["garis_kemiskinan", "jumlah_miskin_ribu", "p0"], nama=True,
+        berkas=CSV["stg_kemiskinan"], nilai=["garis_kemiskinan", "jumlah_miskin_ribu", "p0"], nama=True, var=34,
         url="https://jateng.bps.go.id/id/statistics-table/2/MzQjMg==/kemiskinan-menurut-kabupaten-kota-di-provinsi-jawa-tengah.html",
         turvar={"49": "garis_kemiskinan", "50": "jumlah_miskin_ribu", "55": "p0"}),
     "tpt": dict(
-        berkas=CSV["stg_tpt"], nilai=["tpt"], nama=False,
+        berkas=CSV["stg_tpt"], nilai=["tpt"], nama=False, var=64,
         url="https://jateng.bps.go.id/id/statistics-table/2/NjQjMg==/tingkat-pengangguran-terbuka--tpt--menurut-kabupaten-kota-di-provinsi-jawa-tengah.html",
         turvar={"0": "tpt"}),
     "rls": dict(
-        berkas=CSV["stg_rls"], nilai=["rls"], nama=False,
+        berkas=CSV["stg_rls"], nilai=["rls"], nama=False, var=2414,
         url="https://jateng.bps.go.id/id/statistics-table/2/MjQxNCMy/-indikator-strategis---ipm--rata-rata-lama-sekolah--menurut-kabupaten-kota-di-provinsi-jawa-tengah.html",
         turvar={"0": "rls"}),
 }
@@ -68,43 +76,75 @@ CEK_HENTI = {"1": "baris ganda", "3": "nilai di luar rentang", "4": "ejaan nama 
 
 
 # ------------------------------------------------------------------ 1. ambil
-def ambil_bps(url):
-    """Baca isi tabel dinamis BPS dari HTML halamannya (data Next.js di self.__next_f)."""
+def baca_url(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    html = urllib.request.urlopen(req, timeout=60).read().decode("utf-8")
+    return urllib.request.urlopen(req, timeout=60).read().decode("utf-8")
+
+
+def isi_ke_baris(isi, turvar_kolom, nama_lama):
+    """Ubah struktur tabel dinamis BPS (var, vervar, turvar, tahun, turtahun, datacontent) menjadi baris CSV.
+    Kunci datacontent = kode wilayah + kode variabel + kode turvar + kode tahun + kode turtahun."""
+    var, turtahun = isi["var"][0]["val"], isi["turtahun"][0]["val"]
+    baris = []
+    for vv in isi["vervar"]:
+        kode = str(vv["val"])
+        for th in isi["tahun"]:
+            r = {"tahun": str(int(th["label"])), "kode": kode,
+                 "wilayah": nama_lama.get(kode) or re.sub(r"^\d+\s+", "", str(vv["label"])).strip()}
+            for tv, kol in turvar_kolom.items():
+                v = isi["datacontent"].get(f'{kode}{var}{tv}{th["val"]}{turtahun}')
+                r[kol] = None if v in (None, "") else f"{float(v):.2f}"
+            baris.append(r)
+    return pd.DataFrame(baris)
+
+
+def ambil_halaman(url):
+    """Baca isi tabel dinamis dari HTML halaman BPS (data Next.js di self.__next_f)."""
+    html = baca_url(url)
     potong = re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)', html, re.S)
     teks = "".join(json.loads('"' + p + '"') for p in potong)
     i = teks.find('"datacontent":')
     if i < 0:
-        raise ValueError("bagian datacontent tidak ditemukan di halaman (struktur situs BPS berubah?)")
+        raise ValueError("bagian datacontent tidak ditemukan (halaman pemeriksaan bot atau struktur situs berubah)")
     dec = json.JSONDecoder()
-
-    def isian(kunci):
-        j = teks.rfind(f'"{kunci}":', 0, i)
-        return dec.raw_decode(teks, j + len(kunci) + 3)[0]
-
-    isi = dec.raw_decode(teks, i + len('"datacontent":'))[0]
-    var, vervar, turvar, tahun, turtahun = (isian(k) for k in ["var", "vervar", "turvar", "tahun", "turtahun"])
+    isi = {"datacontent": dec.raw_decode(teks, i + len('"datacontent":'))[0]}
+    for k in ["var", "vervar", "turvar", "tahun", "turtahun"]:
+        j = teks.rfind(f'"{k}":', 0, i)
+        isi[k] = dec.raw_decode(teks, j + len(k) + 3)[0]
     m = re.search(r'"last_update":"([^"]+)"', teks)
-    baris = []
-    for vv in vervar:
-        for th in tahun:
-            r = {"tahun": str(int(th["label"])), "kode": str(vv["val"]),
-                 "wilayah": vv["label"].split(" ", 1)[1].strip()}
-            for tv in turvar:
-                kunci = f'{vv["val"]}{var[0]["val"]}{tv["val"]}{th["val"]}{turtahun[0]["val"]}'
-                r[str(tv["val"])] = isi.get(kunci)
-            baris.append(r)
-    return pd.DataFrame(baris), (m.group(1)[:10] if m else "?")
+    return [isi], (m.group(1)[:10] if m else "?"), "halaman"
 
 
-def kandidat_bps(nama, cfg):
-    df, diperbarui = ambil_bps(cfg["url"])
-    out = df[["tahun", "kode"] + (["wilayah"] if cfg["nama"] else [])].copy()
-    for tv, kol in cfg["turvar"].items():
-        out[kol] = [None if v is None else f"{float(v):.2f}" for v in df[tv]]
+def ambil_webapi(var, tahun_list, kunci):
+    """WebAPI resmi BPS: satu permintaan per tahun; tahun yang belum dirilis dilewati."""
+    hasil = []
+    for t in tahun_list:
+        try:
+            isi = json.loads(baca_url(WEBAPI.format(var=var, th=t - 1900, kunci=kunci)))
+        except Exception as e:  # jangan pernah menampilkan kunci di log
+            raise RuntimeError(str(e).replace(kunci, "***")) from None
+        if isi.get("data-availability") == "available" and isi.get("datacontent"):
+            hasil.append(isi)
+        elif isi.get("status") not in (None, "OK"):
+            raise RuntimeError(f"WebAPI BPS: {str(isi.get('message', isi.get('status')))[:120]}")
+    return hasil, "WebAPI", "WebAPI"
+
+
+def kandidat_bps(nama, cfg, lama):
+    kunci = os.environ.get("BPS_KUNCI_API", "").strip()
+    nama_lama = dict(zip(lama.kode.str.strip(), lama.wilayah.str.strip())) if cfg["nama"] else {}
+    if kunci:
+        t_akhir = int(lama.tahun.astype(int).max())
+        isi_list, ket, jalur = ambil_webapi(cfg["var"], [t_akhir, t_akhir + 1], kunci)
+    else:
+        isi_list, ket, jalur = ambil_halaman(cfg["url"])
+    if not isi_list:
+        raise RuntimeError("tidak ada tahun yang tersedia")
+    out = pd.concat([isi_ke_baris(i, cfg["turvar"], nama_lama) for i in isi_list], ignore_index=True)
+    if not cfg["nama"]:
+        out = out.drop(columns="wilayah")
     th = ",".join(sorted(out.tahun.unique()))
-    return out, f"{nama} {th} (BPS {diperbarui})"
+    return out, f"{nama} {th} ({jalur}{', diperbarui BPS ' + ket if jalur == 'halaman' else ''})"
 
 
 def kandidat_masuk(nama, cfg):
@@ -199,6 +239,12 @@ def mae_terbaru():
     return f"{fm(e.mae_aktif)} ({e.model_aktif}, {int(e.tahun_target)})", fm(e.mae_naif)
 
 
+def bangun_ulang(semua=True):
+    langkah = [AKAR / "jalankan_semua.py"] if semua else [AKAR / "analisis" / "bangun_data.py", AKAR / "analisis" / "rakit_html.py"]
+    for f in langkah:
+        subprocess.run([sys.executable, str(f)], cwd=AKAR, check=True)
+
+
 def pemicu():
     ev = os.environ.get("GITHUB_EVENT_NAME")
     return {"schedule": "jadwal (Actions)", "workflow_dispatch": "manual (Actions)"}.get(ev, ev or "manual (lokal)")
@@ -208,7 +254,7 @@ def pemicu():
 def main(argv):
     unduh = "--tanpa-unduh" not in argv
     waktu = datetime.now(WIB).strftime("%Y-%m-%d %H.%M")
-    sumber, masalah, berkas_masuk = [], [], []
+    sumber, masalah, berkas_masuk, sumber_gagal = [], [], [], []
     lama, gab = {}, {}
     n_baru = n_ubah = 0
     tahun_baru = {}
@@ -218,11 +264,11 @@ def main(argv):
         kand = []
         if unduh:
             try:
-                k, ket = kandidat_bps(nama, cfg)
+                k, ket = kandidat_bps(nama, cfg, lama[nama])
                 kand.append(k)
                 sumber.append(ket)
             except Exception as e:  # situs tidak bisa dibaca: catat, tetap proses data/masuk
-                masalah.append(f"gagal mengambil tabel BPS {nama} ({type(e).__name__}: {e})")
+                sumber_gagal.append(f"{nama} ({type(e).__name__}: {str(e)[:80]})")
         try:
             km, fm = kandidat_masuk(nama, cfg)
             kand += km
@@ -272,7 +318,12 @@ def main(argv):
 
     if masalah:
         baris["status"] = "PERINGATAN: " + "; ".join(masalah) + ". Data tidak dimuat."
+        if sumber_gagal:
+            baris["status"] += " Juga gagal mengambil tabel BPS: " + "; ".join(sumber_gagal) + "."
+        bangun_ulang()                      # dari data/bersih/ yang lama (tidak diubah)
+        baris["mae_model_aktif"], baris["mae_naif"] = mae_terbaru()
         tulis_log(baris)
+        bangun_ulang(semua=False)
         print(baris["status"])
         return
 
@@ -287,7 +338,7 @@ def main(argv):
             shutil.move(str(f), arsip / f"{waktu[:10]}_{f.name}")
 
     # ---- bangun ulang seluruh sistem
-    subprocess.run([sys.executable, str(AKAR / "jalankan_semua.py")], cwd=AKAR, check=True)
+    bangun_ulang()
 
     baris["mae_model_aktif"], baris["mae_naif"] = mae_terbaru()
     dibuang_n = sum(dibuang.values())
@@ -299,8 +350,13 @@ def main(argv):
         ket = "OK, tidak ada data baru; database, model, dan dasbor dibangun ulang"
     if dibuang_n:
         ket += f"; {dibuang_n} baris dibuang saat pembersihan"
+    if sumber_gagal:
+        ket = ("PERINGATAN: gagal mengambil tabel BPS " + "; ".join(sumber_gagal) + ". "
+               + ("Bila 403 dari server GitHub: situs BPS menolak akses otomatis; isi secret BPS_KUNCI_API untuk "
+                  "memakai WebAPI resmi. " if not os.environ.get("BPS_KUNCI_API") else "") + "Sisanya: " + ket)
     baris["status"] = ket
     tulis_log(baris)
+    bangun_ulang(semua=False)
     print(ket)
 
 

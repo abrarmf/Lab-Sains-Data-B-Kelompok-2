@@ -16,7 +16,7 @@ Empat pertanyaan analitik (deskriptif, diagnostik, prediktif, preskriptif) ada d
 7. **Jangan mengubah isi `data/mentah/`** (tidak di-commit). Data publik BPS yang sudah dibersihkan disimpan di `data/bersih/`; setiap perubahan berkas di sana wajib dicek ulang dengan checksum per tahun terhadap tabel BPS dan dicatat di `LOG-AI.md`.
 8. **Angka di dasbor dihitung oleh skrip**, bukan diketik tangan. Ubah skrip yang bersangkutan, lalu jalankan `python jalankan_semua.py`. Jangan mengedit `dasbor/index.html` atau `dasbor/data.json` langsung; ubah `dasbor/templat.html`.
 9. **Klaim sebab-akibat dilarang** kecuali ada desain yang mendukungnya. Analisis diagnostik di proyek ini bersifat asosiasi tingkat wilayah.
-10. **Model prediktif selalu dibandingkan dengan tebakan naif** (nilai tahun terakhir). Data dipisah menurut waktu (latih 2017–2022, uji 2023–2026); model dipilih dari data latih saja dan tidak diganti setelah melihat data uji. Bila tidak lebih baik, tulis apa adanya.
+10. **Model prediktif selalu dibandingkan dengan tebakan naif** (nilai tahun terakhir). Data dipisah menurut waktu (latih 2017–2022, uji 2023–2026); pilihan TK3 dibuat dari data latih saja dan hasil ujinya tidak diubah. Sejak Tugas Besar, model aktif hanya boleh diganti lewat aturan tindak lanjut tertulis di `model/evaluasi_ulang.py` (model lain lebih baik dua tahun berturut-turut → pilih ulang dengan MAE semua tahun), bukan dengan memilih tangan. Bila model kalah, tulis apa adanya.
 11. **Skill pihak ketiga** dipakai hanya setelah diperiksa dan dicatat di `SKILL-TERPASANG.md`. Skill yang di-commit ke repo ditaruh di `.claude/skills/`.
 12. **Tag Release** (`tugas-1`, `tugas-2`, …) tidak boleh dipindah atau dihapus. Jangan pernah melakukan `git push --force`.
 13. Tulis dalam **bahasa Indonesia** yang singkat dan jelaskan alasannya, supaya setiap anggota bisa menjelaskan isi repo saat ditanya.
@@ -36,10 +36,13 @@ Empat pertanyaan analitik (deskriptif, diagnostik, prediktif, preskriptif) ada d
 | `data/mentah/` | salinan asli dari sumber, **tidak di-commit** |
 | `kamus-data.md` | arti setiap kolom di `data/` dan tabel database |
 | `skema/` | `erd.md` (Mermaid), `skema.sql` (DuckDB) |
-| `etl/` | `muat.py` (bangun `lentera.duckdb` dari nol), `bersihkan.sql` |
+| `etl/` | `muat.py` (bangun `lentera.duckdb` dari nol), `bersihkan.sql`, `perbarui.py` (pembaruan terjadwal: ambil, cek mutu, muat, bangun ulang, log) |
+| `.github/workflows/` | `perbarui.yml` (GitHub Actions tiap Senin 06.00 WIB; kunci hanya lewat secret `BPS_KUNCI_API`) |
+| `data/masuk/` | CSV baru dari anggota; dicek mutunya sebelum masuk `data/bersih/` |
+| `log/` | `pembaruan.md`/`pembaruan.csv` (satu baris per pembaruan), `status-terakhir.txt` |
 | `sql/` | `mutu.sql`, `deskriptif/`, `diagnostik/`, `hasil/` (CSV), `tafsiran.md`, `jalankan.py` |
 | `laporan-mutu-data.md` | temuan mutu data, jumlah baris sebelum/sesudah |
-| `model/` | `prediksi.py` (latih 2017–2022, uji 2023–2026, vs naif), `hasil-evaluasi.md` (hasil skrip) |
+| `model/` | `prediksi.py` (latih 2017–2022, uji 2023–2026, vs naif), `hasil-evaluasi.md`; `evaluasi_ulang.py` (tiap pembaruan, aturan tindak lanjut, perkiraan resmi), `evaluasi-ulang.csv`/`.md` (hasil skrip) |
 | `preskriptif/` | `prioritas.py` (10 wilayah, arah program, uji aturan), `saran-prioritas.md` (hasil skrip) |
 | `jalankan_semua.py` | satu perintah untuk seluruh alur |
 | `analisis/` | `bangun_data.py` (query `lentera.duckdb` → `dasbor/data.json`), `rakit_html.py` |

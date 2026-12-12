@@ -25,7 +25,7 @@ Penanggung jawab: Abrar Mohammad Fathur · dicek ulang: Samuel · direview: Abra
 
 - **Aturan pemilihan memilih pembanding naif.** Pada data latih 2017–2022 tidak ada model yang lebih baik daripada naif (naif 0,679; model lain 0,693, 0,709, 0,696, 0,690). Masa latih memuat penurunan serentak 2018 dan pandemi 2020–2021, saat tren lama tidak berlaku.
 - **Di data uji 2023–2026 hasilnya berbalik:** Drift teredam 3 tahun (MAE 0,318) dan model lain yang mengikuti tren lebih baik daripada naif (0,409). Masa uji lebih tenang, sehingga tren lama kembali berguna.
-- **Model tidak diganti setelah melihat data uji**, karena itu sama dengan membocorkan soal ujian: angka uji akan terlalu optimistis. Perkiraan resmi 2027 = naif (P0 2026). Drift teredam ditampilkan di dasbor hanya sebagai **skenario tren**, bukan dasar keputusan.
+- **Model tidak diganti setelah melihat data uji**, karena itu sama dengan membocorkan soal ujian: angka uji akan terlalu optimistis. Pada TK3 perkiraan resmi 2027 = naif (P0 2026); drift teredam hanya **skenario tren**. Sejak Tugas Besar, model aktif ditentukan aturan evaluasi ulang tiap pembaruan (`model/evaluasi-ulang.md`).
 - Artinya bagi perencana: untuk tahun depan, angka tahun ini adalah tebakan yang sulit dikalahkan. Lapis prediktif berguna sebagai rentang ketidakpastian dan pengingat arah, bukan angka pasti.
 
 ## MAE per jenis wilayah (data uji)
@@ -50,7 +50,7 @@ Diambil dari persentil 10 dan 90 galat model terpilih pada data **latih** (q10 =
 ## Koefisien regresi (dilatih dengan tahun target 2013–2022)
 Δp0 = 0,162 + (0,031)·Δp0(t−1) + (-0,315)·Δp0(t−2) + (-0,0546)·p0(t−1)
 
-## Perkiraan provinsi 2027
+## Perkiraan provinsi 2027 dengan model pilihan TK3 (perkiraan resmi sekarang: `model/evaluasi-ulang.md`)
 P0 Jawa Tengah 2027: **9,21%** (rentang 80%: 7,83–9,82). Skenario tren (drift teredam): 8,95%. Perkiraan semua wilayah ada di tabel `prediksi` di database dan di dasbor.
 
 ## Rincian per wilayah (MAE data uji, poin)

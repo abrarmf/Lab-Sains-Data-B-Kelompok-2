@@ -212,7 +212,8 @@ def tulis_laporan(ring, pw, g, t, q10, q90, cakupan, beta, pred, y1):
               f"- **Di data uji 2023–2026 hasilnya berbalik:** {LABEL[terbaik_uji]} (MAE {f2(r.loc[terbaik_uji, 'mae_uji'])}) dan "
               f"model lain yang mengikuti tren lebih baik daripada naif ({f2(naif_u)}). Masa uji lebih tenang, sehingga tren lama kembali berguna.",
               "- **Model tidak diganti setelah melihat data uji**, karena itu sama dengan membocorkan soal ujian: angka uji akan terlalu optimistis. "
-              f"Perkiraan resmi {y1 + 1} = naif (P0 {y1}). Drift teredam ditampilkan di dasbor hanya sebagai **skenario tren**, bukan dasar keputusan.",
+              f"Pada TK3 perkiraan resmi {y1 + 1} = naif (P0 {y1}); drift teredam hanya **skenario tren**. "
+              "Sejak Tugas Besar, model aktif ditentukan aturan evaluasi ulang tiap pembaruan (`model/evaluasi-ulang.md`).",
               "- Artinya bagi perencana: untuk tahun depan, angka tahun ini adalah tebakan yang sulit dikalahkan. "
               "Lapis prediktif berguna sebagai rentang ketidakpastian dan pengingat arah, bukan angka pasti."]
     else:
@@ -234,7 +235,7 @@ def tulis_laporan(ring, pw, g, t, q10, q90, cakupan, beta, pred, y1):
           "lebar karena masa latih penuh guncangan.", "",
           "## Koefisien regresi (dilatih dengan tahun target 2013–2022)",
           f"Δp0 = {f2(beta[0])} + ({f2(beta[1])})·Δp0(t−1) + ({f2(beta[2])})·Δp0(t−2) + ({f2(beta[3], 4)})·p0(t−1)", "",
-          f"## Perkiraan provinsi {y1 + 1}",
+          f"## Perkiraan provinsi {y1 + 1} dengan model pilihan TK3 (perkiraan resmi sekarang: `model/evaluasi-ulang.md`)",
           f"P0 Jawa Tengah {y1 + 1}: **{f2(pv.p0_pred, 2)}%** (rentang 80%: {f2(pv.lo, 2)}–{f2(pv.hi, 2)}). "
           f"Skenario tren (drift teredam): {f2(pv.skenario_tren, 2)}%. Perkiraan semua wilayah ada di tabel `prediksi` di database dan di dasbor.", "",
           "## Rincian per wilayah (MAE data uji, poin)", "",

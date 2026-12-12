@@ -3,7 +3,9 @@
 # Di mana: komputer GitHub (ubuntu-latest), dari repo kosong, jadi sekaligus menguji "jalan dari nol".
 # Apa   : etl/perbarui.py — ambil tabel BPS + data/masuk/, cek mutu, muat, bangun ulang, evaluasi ulang, log.
 # Simpan: log, data, hasil model, dan dasbor di-commit kembali ke main oleh github-actions[bot].
-# Kunci : tidak ada. Halaman tabel BPS dibaca tanpa kunci API, jadi tidak ada secret di berkas ini.
+# Kunci : WebAPI BPS memakai secret BPS_KUNCI_API (Settings › Secrets and variables › Actions), tidak
+#         pernah ditulis di berkas. Tanpa secret, skrip mencoba halaman tabel BPS, yang menolak server
+#         GitHub (403, perlindungan bot); log lalu mencatat PERINGATAN dan run ditandai merah.
 name: perbarui-data
 
 on:
@@ -30,6 +32,8 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Pembaruan (ambil, cek mutu, muat, bangun ulang, log)
         run: python etl/perbarui.py
+        env:
+          BPS_KUNCI_API: ${{ secrets.BPS_KUNCI_API }}   # kunci WebAPI BPS; kosong bila secret belum diisi
       - name: Simpan log dan hasil ke repo
         if: always()
         run: |
