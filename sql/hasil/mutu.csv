@@ -1,0 +1,20 @@
+tabel,pemeriksaan,n
+kemiskinan,"1. baris ganda (tahun, kode)",0
+rls,"1. baris ganda (tahun, kode)",0
+tpt,"1. baris ganda (tahun, kode)",0
+kemiskinan,2. nilai kosong,0
+rls,2. nilai kosong,0
+tpt,2. nilai kosong,0
+kemiskinan,3. nilai di luar rentang wajar,0
+rls,3. nilai di luar rentang wajar,0
+tpt,3. nilai di luar rentang wajar,0
+kemiskinan,4. ejaan nama berbeda / spasi berlebih,0
+kemiskinan,5. desimal koma,0
+rls,5. desimal koma,0
+tpt,5. desimal koma,0
+rls,6. kode tanpa pasangan di tabel kemiskinan,0
+tpt,6. kode tanpa pasangan di tabel kemiskinan,0
+rls,7. pasangan wilayah-tahun tidak tersedia (dari 612),360
+tpt,7. pasangan wilayah-tahun tidak tersedia (dari 612),72
+kemiskinan,"8. tahun dengan selisih provinsi vs jumlah kab/kota > 0,15 ribu",4
+kemiskinan,9. lonjakan P0 > 3 poin dalam setahun,2
