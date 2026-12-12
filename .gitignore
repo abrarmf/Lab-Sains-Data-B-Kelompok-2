@@ -9,3 +9,7 @@ __pycache__/
 .venv/
 venv/
 .ipynb_checkpoints/
+
+# Database hasil etl/muat.py (dibangun ulang dari CSV, tidak di-commit)
+*.duckdb
+*.duckdb.wal
