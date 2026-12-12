@@ -1,0 +1,13 @@
+# Log pembaruan data
+
+Dibuat otomatis oleh `etl/perbarui.py` dari `log/pembaruan.csv` (satu baris per pembaruan).
+Jadwal: GitHub Actions tiap Senin 06.00 WIB (`.github/workflows/perbarui.yml`), atau dijalankan manual.
+Kolom **tindakan** diisi penanggung jawab data di `log/pembaruan.csv` setelah memeriksa setiap PERINGATAN.
+MAE = rata-rata selisih perkiraan P0 dengan angka BPS (poin persen) pada tahun target terbaru; rinciannya di `model/evaluasi-ulang.csv`.
+
+| waktu (WIB) | pemicu | sumber dicek | baris baru | nilai berubah | ganda | kosong | MAE model aktif | MAE naif | status | tindakan |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-12 22.21 | manual (lokal) | kemiskinan 2026 (BPS 2026-10-21); tpt 2025 (BPS 2025-11-06); rls 2026 (BPS 2026-11-05); data/masuk: 0 berkas | 0 | 0 | 0 | 0 | – | – | OK, tidak ada data baru; database, model, dan dasbor dibangun ulang | – |
+| 2026-12-12 22.22 | manual (lokal) | kemiskinan 2026 (BPS 2026-10-21); tpt 2025 (BPS 2025-11-06); rls 2026 (BPS 2026-11-05); data/masuk: 1 berkas | 0 | 0 | 8 | 0 | – | – | PERINGATAN: 8 baris ganda di tabel tpt. Data tidak dimuat. | Uji sengaja: data/masuk/tpt_uji-ganda.csv berisi 8 baris TPT 2025 yang digandakan. Peringatan benar, data/bersih tidak berubah; berkas uji dihapus, pembaruan dijalankan ulang (AI, atas perintah Abrar) |
+| 2026-12-12 22.22 | manual (lokal) | kemiskinan 2026 (BPS 2026-10-21); tpt 2025 (BPS 2025-11-06); rls 2026 (BPS 2026-11-05); data/masuk: 0 berkas | 0 | 0 | 0 | 0 | – | – | OK, tidak ada data baru; database, model, dan dasbor dibangun ulang | – |
+| 2026-12-12 22.22 | manual (lokal) | kemiskinan 2026 (BPS 2026-10-21); tpt 2025 (BPS 2025-11-06); rls 2026 (BPS 2026-11-05); data/masuk: 0 berkas | 0 | 0 | 0 | 0 | – | – | OK, tidak ada data baru; database, model, dan dasbor dibangun ulang | – |

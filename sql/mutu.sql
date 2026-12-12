@@ -20,7 +20,7 @@ janggal AS (
            COUNT(*) FILTER (WHERE TRY_CAST(p0 AS DOUBLE) NOT BETWEEN 0 AND 100
                                OR TRY_CAST(garis_kemiskinan AS DOUBLE) <= 0
                                OR TRY_CAST(jumlah_miskin_ribu AS DOUBLE) <= 0
-                               OR TRY_CAST(tahun AS INTEGER) NOT BETWEEN 2010 AND 2026) AS n FROM stg_kemiskinan
+                               OR TRY_CAST(tahun AS INTEGER) NOT BETWEEN 2010 AND year(current_date)) AS n FROM stg_kemiskinan
     UNION ALL SELECT 'tpt', COUNT(*) FILTER (WHERE TRY_CAST(tpt AS DOUBLE) NOT BETWEEN 0 AND 100) FROM stg_tpt
     UNION ALL SELECT 'rls', COUNT(*) FILTER (WHERE TRY_CAST(rls AS DOUBLE) NOT BETWEEN 0 AND 20) FROM stg_rls
 ),
@@ -40,9 +40,10 @@ tanpa_wilayah AS ( -- kode di tabel TPT/RLS yang tidak ada di tabel kemiskinan
     SELECT 'tpt' AS tabel, COUNT(*) AS n FROM stg_tpt WHERE kode NOT IN (SELECT kode FROM k)
     UNION ALL SELECT 'rls', COUNT(*) FROM stg_rls WHERE kode NOT IN (SELECT kode FROM k)
 ),
-hilang AS (  -- pasangan wilayah-tahun yang tidak ada (36 wilayah × tahun 2010–2026)
-    SELECT 'tpt' AS tabel, 36 * 17 - COUNT(*) AS n FROM stg_tpt
-    UNION ALL SELECT 'rls', 36 * 17 - COUNT(*) FROM stg_rls
+n_tahun AS (SELECT COUNT(DISTINCT tahun) AS n FROM stg_kemiskinan),
+hilang AS (  -- pasangan wilayah-tahun yang tidak ada (36 wilayah × semua tahun di tabel kemiskinan)
+    SELECT 'tpt' AS tabel, 36 * (SELECT n FROM n_tahun) - COUNT(*) AS n FROM stg_tpt
+    UNION ALL SELECT 'rls', 36 * (SELECT n FROM n_tahun) - COUNT(*) FROM stg_rls
 ),
 provinsi AS ( -- jumlah penduduk miskin provinsi vs jumlah 35 kab/kota, selisih > 0,15 ribu
     SELECT 'kemiskinan' AS tabel, COUNT(*) AS n FROM (
@@ -62,7 +63,7 @@ UNION ALL SELECT tabel, '3. nilai di luar rentang wajar', n FROM janggal
 UNION ALL SELECT tabel, '4. ejaan nama berbeda / spasi berlebih', n FROM ejaan
 UNION ALL SELECT tabel, '5. desimal koma', n FROM desimal
 UNION ALL SELECT tabel, '6. kode tanpa pasangan di tabel kemiskinan', n FROM tanpa_wilayah
-UNION ALL SELECT tabel, '7. pasangan wilayah-tahun tidak tersedia (dari 612)', n FROM hilang
+UNION ALL SELECT tabel, '7. pasangan wilayah-tahun tidak tersedia (36 wilayah × tahun kemiskinan)', n FROM hilang
 UNION ALL SELECT tabel, '8. tahun dengan selisih provinsi vs jumlah kab/kota > 0,15 ribu', n FROM provinsi
 UNION ALL SELECT tabel, '9. lonjakan P0 > 3 poin dalam setahun', n FROM lonjakan
 ORDER BY pemeriksaan, tabel;
