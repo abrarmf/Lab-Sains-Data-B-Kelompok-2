@@ -111,3 +111,9 @@ Dicek   :
 - PDF dilihat halaman per halaman: memo pas satu halaman; gambar slide 3 sempat menabrak kaki slide dan gambar laporan menyisakan halaman kosong → ukuran gambar diperkecil.
 - Baris log Actions kedua diberi tindakan (menunggu kunci WebAPI). Kunci tidak dibuat oleh AI: pendaftaran akun WebAPI BPS dan pengisian secret `BPS_KUNCI_API` harus dilakukan anggota sendiri.
 Direview: Abrar, Dezra, Samuel
+
+## 19 Des 2026, Abrar — Pengumpulan: GitHub Pages (harness: Claude Code)
+Perintah: "Aktifkan Pages."
+Hasil   : GitHub Pages dari cabang `main` (folder akar); `index.html` di akar mengarahkan ke `dasbor/`; `.nojekyll` supaya berkas disajikan apa adanya. Tautan di README.
+Dicek   : clone bersih + virtualenv baru → `python jalankan_semua.py` berhasil, hasil sama dengan repo kecuali tanggal dibangun. Undangan kolaborator fadhilhusein dan stdsquare sudah terkirim (menunggu diterima). Website dibuka setelah Pages aktif.
+Direview: Abrar, Dezra, Samuel

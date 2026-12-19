@@ -3,7 +3,7 @@
 Dasbor analitik kemiskinan 35 kabupaten/kota Jawa Tengah, 2010–2026, dari tabel resmi BPS Provinsi Jawa Tengah.
 Empat lapis analitik: **deskriptif** (apa yang terjadi), **diagnostik** (mengapa), **prediktif** (P0 Maret 2027), dan **preskriptif** (wilayah mana yang didahulukan).
 
-**Buka dasbor:** [`dasbor/index.html`](dasbor/index.html). Unduh lalu buka di browser; satu berkas, data dari database sudah tertanam. Cara menjalankan dari laptop kosong: bagian [Menjalankan dari nol](#menjalankan-dari-nol).
+**Buka dasbor online:** <https://abrarmf.github.io/Lab-Sains-Data-B-Kelompok-2/> (GitHub Pages, dari cabang `main`; ikut diperbarui setiap pembaruan data). Atau [`dasbor/index.html`](dasbor/index.html): unduh lalu buka di browser; satu berkas, data dari database sudah tertanam. Cara menjalankan dari laptop kosong: bagian [Menjalankan dari nol](#menjalankan-dari-nol).
 
 ## Papan Status
 
